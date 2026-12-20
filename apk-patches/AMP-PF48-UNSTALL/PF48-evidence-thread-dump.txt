@@ -1,0 +1,87 @@
+# PF48 root-cause evidence - ART thread dump of the running app (kill -3), sandbox repro 2026-12-20
+# APK = PF47 (md5 2a96ea40e31e6927112609ae0f2def93), installed armeabi-v7a, fresh data disk
+# Full trace: 2307 lines; excerpt below.
+
+== all threads ==
+"visualEffectsLoader" prio=5 tid=56 Runnable
+"main" prio=5 tid=1 Runnable
+"Signal Catcher" daemon prio=5 tid=3 Runnable
+"ADB-JDWP Connection Control Thread" daemon prio=0 tid=4 WaitingInMainDebuggerLoop
+"FinalizerDaemon" daemon prio=5 tid=5 Waiting
+"ReferenceQueueDaemon" daemon prio=5 tid=6 Waiting
+"FinalizerWatchdogDaemon" daemon prio=5 tid=7 Waiting
+"HeapTaskDaemon" daemon prio=5 tid=8 WaitingForCheckPointsToRun
+"Jit thread pool worker thread 0" daemon prio=5 tid=2 Runnable
+"Binder:2843_1" prio=5 tid=9 Native
+"Binder:2843_2" prio=5 tid=10 Native
+"Profile Saver" daemon prio=5 tid=11 Native
+"GoogleApiHandler" prio=5 tid=13 Native
+"Firebase Background Thread #0" prio=5 tid=14 Waiting
+"pool-1-thread-1" prio=5 tid=15 Waiting
+"Firebase Background Thread #1" prio=5 tid=16 Waiting
+"Firebase Background Thread #3" prio=5 tid=17 Waiting
+"Firebase Background Thread #2" prio=5 tid=18 Waiting
+"pool-6-thread-1" prio=5 tid=19 TimedWaiting
+"pool-12-thread-1" prio=5 tid=25 Waiting
+"queued-work-looper" prio=5 tid=27 Native
+"AsyncTask #1" prio=5 tid=28 Waiting
+"pool-14-thread-1" prio=5 tid=30 TimedWaiting
+"pool-15-thread-1" prio=5 tid=31 Waiting
+"WM.task-1" prio=5 tid=32 Waiting
+"FirebaseInstanceId" prio=5 tid=35 Waiting
+"WM.task-2" prio=5 tid=36 Waiting
+"DefaultDispatcher-worker-1" daemon prio=5 tid=37 TimedWaiting
+"Firebase Lite Thread #0" prio=5 tid=40 Waiting
+"DefaultDispatcher-worker-3" daemon prio=5 tid=43 TimedWaiting
+"DefaultDispatcher-worker-2" daemon prio=5 tid=42 TimedWaiting
+"arch_disk_io_0" daemon prio=5 tid=46 Waiting
+"kotlinx.coroutines.DefaultExecutor" daemon prio=5 tid=47 TimedWaiting
+"arch_disk_io_1" daemon prio=5 tid=48 Waiting
+"arch_disk_io_2" daemon prio=5 tid=50 Waiting
+"arch_disk_io_3" daemon prio=5 tid=51 Waiting
+"Typeface Loader" prio=5 tid=52 Native
+"Typeface Loader" prio=5 tid=53 Native
+"firebase-iid-executor" prio=5 tid=58 Waiting
+"pool-16-thread-1" prio=5 tid=55 Waiting
+"Crisper" daemon prio=5 tid=59 Waiting
+"Worker:SceneThumbnailMaker" prio=5 tid=60 TimedWaiting
+"Worker:SceneThumbnailMaker" prio=5 tid=61 TimedWaiting
+"JSWrapper:liveShape:com.alightcreative.shapes.arc" prio=5 tid=63 Waiting
+"Thread-22" daemon prio=5 tid=64 Waiting
+"Thread-23" daemon prio=5 tid=65 Sleeping
+"RenderThread" daemon prio=7 tid=66 Native
+"Thread-25" prio=5 tid=68 Waiting
+"Thread-26" prio=5 tid=69 Waiting
+"Thread-27" prio=5 tid=70 Waiting
+
+== visualEffectsLoader (the workhorse) ==
+"visualEffectsLoader" prio=5 tid=56 Runnable
+  | group="main" sCount=0 dsCount=0 flags=0 obj=0x152449e8 self=0xc8f77a00
+  | sysTid=3014 nice=0 cgrp=default sched=0/0 handle=0xc6b7f970
+  | state=R schedstat=( 66340837721 340465752363 20679 ) utm=5651 stm=982 core=0 HZ=100
+  | stack=0xc6a7c000-0xc6a7e000 stackSize=1042KB
+  | held mutexes= "mutator lock"(shared held)
+  at java.lang.String.valueOf(String.java:2998)
+  at kotlin.text.StringsKt__StringsKt.split(unavailable:-1)
+  at kotlin.text.StringsKt__StringsKt.split$default(unavailable:-1)
+  at com.alightcreative.app.motion.scene.userparam.UserParamParserKt.readSpinnerParam(unavailable:-1)
+  at com.alightcreative.app.motion.scene.userparam.UserParamParserKt.readUserParams(unavailable:-1)
+  at com.alightcreative.app.motion.scene.visualeffect.VisualEffectParserKt.readEffect(unavailable:-1)
+  at com.alightcreative.app.motion.scene.visualeffect.VisualEffectParserKt.visualEffectFromXml(unavailable:-1)
+  at com.alightcreative.app.motion.scene.visualeffect.VisualEffectKt.loadVisualEffects(Native method)
+  at com.alightcreative.app.motion.scene.visualeffect.VisualEffectKt.initVisualEffects$lambda$37(Native method)
+  at com.alightcreative.app.motion.scene.visualeffect.VisualEffectKt.q(Native method)
+  at com.alightcreative.app.motion.scene.visualeffect.Y.invoke(unavailable:-1)
+
+== main thread ==
+"main" prio=5 tid=1 Runnable
+  | group="main" sCount=0 dsCount=0 flags=4 obj=0x75410ee8 self=0xe611e000
+  | sysTid=2843 nice=0 cgrp=default sched=0/0 handle=0xeace7494
+  | state=R schedstat=( 63070941527 308632852824 19720 ) utm=5705 stm=601 core=0 HZ=100
+  | stack=0xff49f000-0xff4a1000 stackSize=8MB
+  | held mutexes= "mutator lock"(shared held)
+  at sSS.Zv9.cD(unavailable:-1)
+  at sSS.et.q(unavailable:-1)
+  at sSS.et.X(unavailable:-1)
+  at sSS.PA.cLW(unavailable:-1)
+  at androidx.compose.ui.platform.AndroidComposeView.hUw(unavailable:-1)

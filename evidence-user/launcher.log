@@ -1,0 +1,119 @@
+[21:07:22] adb: QEMU is not running - adb monitor ends (PF34: no zombie polling after exit)
+[21:07:26] PF34 RELAUNCH: stale QEMU cleared, adb port 5555 free - ready
+[21:07:26] --- launcher start ---
+[21:07:26] QEMU: found
+[21:07:26] LOG ROTATION: launcher.log / Guest-Serial.log / qemu-console.log / boot.log are rotated at startup when > 4 MB (so the log bundle you send always contains the CURRENT session in full)
+[21:07:26] LAUNCHER: Alight Motion Portable PF34-NET (launcher v1.22.0, native .NET/WPF client) - this line proves the NEW exe is running
+[21:07:26] DebugMode=1
+[21:07:26] PREFLIGHT: ISO ok
+[21:07:26] PREFLIGHT: kernel ok
+[21:07:26] PREFLIGHT: initrd ok
+[21:07:26] PREFLIGHT: external payload ok (AMP.segment.cpio.gz + houdini.cpio.gz)
+[21:07:26] BOOT PATH: direct-kernel (GRUB/ISO menu impossible)
+[21:07:26] PF34 PAYLOAD: segment init v3.24.3 (this exe was built against v3.17.0)
+[21:07:26] PF34 PAYLOAD: version differs - boot CONTINUES (the version hard-gate was removed in PF28-R2; the segment is self-contained)
+[21:07:26] PF34 PAYLOAD: journal-kill data mount present (PF29 freeze-safe: no journal replay anywhere in the boot path), guarded APK seed missing, kiosk v13 markers present
+[21:07:26] PF34 PAYLOAD: segment structure valid (gzip + init banner + busybox payload)
+[21:07:26] PF34 PAYLOAD: ready - AMP.segment.cpio.gz (2362042 bytes, init v3.24.3) + houdini.cpio.gz (42193849 bytes, amp/houdini.sfs inside) - both read from Runtime\Android; the exe itself carries NO payload anymore
+[21:07:26] APK: C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\App\AlightMotion.apk (94589080 bytes) - carried in the initrd as the self-heal seed
+[21:07:26] Data disk: exists (1359413248 bytes)
+[21:07:26] OPTIMIZE v2.2.0: idle=poll removed (host starvation), SSE4.2/popcnt exposed, anti-freeze params kept
+[21:07:26] PRIORITY: QEMU process priority NORMAL (PF16 fix - HIGH let the vCPU thread starve the SDL window on the 2C/2T host; Windows then killed the 'Not Responding' process = exit 0xCFFFFFFF, the 'QEMU froze' report)
+[21:07:26] FIX v0.9.13: no VMware paravirt trapdoors (vmport=off, vmware-cpuid-freq REMOVED) - the guest calibrates TSC on the healthy PIT like bare metal; console=ttyS0 LAST so the Guest tab sees the whole userspace boot
+[21:07:26] FIX v0.9.14: irqpoll on the cmdline (0xCFFFFFFF vCPU-stall class) + correct boot-media glob + kiosk in init.rc directly
+[21:07:26] FIX PF14: initrd init - self-contained static busybox, /proc first, every applet via busybox, corrected boot-media glob, PID1 exec switch_root, data disk /dev/block node fix, kiosk + APK seed - the 'BOOT MEDIA NOT FOUND' loop is dead
+[21:07:26] FIX PF15 (SUPERSEDED): e2fsck -p before mount was itself the 'QEMU froze' bug
+[21:07:26] FIX PF16 (SUPERSEDED): one-time journal recreate + no boot-time fs scan + priority NORMAL + graceful stop
+[21:07:26] FIX PF17 (SUPERSEDED): speed pass + kiosk install-once + marker hole closed
+[21:07:26] FIX PF18 (SUPERSEDED): RAM auto-clamp + virtio-rng + boot animation back ON
+[21:07:26] FIX PF19 (SUPERSEDED): crash evidence shipped but stayed blind
+[21:07:26] FIX PF20 (SUPERSEDED, PROVEN by your PF20 logs): the dlopen crash loop was the arm64 ABI - abilist rewritten to armeabi-v7a guest-side, kiosk reinstalled once - the crash fix
+[21:07:26] FIX PF21 (SUPERSEDED): kiosk alive heartbeat + AMP-KIOSK mirroring made the first v7a translation visible
+[21:07:26] FIX PF23 (SUPERSEDED): blind-first-crash fixes - live crash watcher + first-crash capture + adb disconnect/connect
+[21:07:26] FIX PF24-PF27 (SUPERSEDED): the initrd.img.kiosk poison era - PF27 rebuilt it FROM SCRATCH on every launch (pristine base + segment + houdini, atomic + verified + gated)
+[21:07:26] FIX PF28-R2 (SUPERSEDED): the launcher's version hard-gate removed - structural-only payload gate, ANY segment version boots
+[21:07:26] FIX PF28 (SUPERSEDED): userspace e2fsck journal pre-repair - no replay of that journal may ever run at boot on this box
+[21:07:26] FIX PF29 (SUPERSEDED): the data-step freeze root cause removed - 9-data v3.13.0 journal-kill superblock surgery (clear HAS_JOURNAL + mark VALID, NO replay, NO scan, instant), 4 GB RAM honored with no auto-clamp, 2 vCPUs, cached houdini verification
+[21:07:26] FIX PF30 (SUPERSEDED): THE 'RELAUNCH = QEMU DID NOT LAUNCH' ROOT CAUSE - your 08:06 launcher.log: STOP 08:06:11 -> relaunch 08:06:12 -> the previous session was still shutting down and held the launcher's internal ports (55595/55598) -> the new session's bind threw 'Only one usage of each socket address' -> LAUNCH FAILED before QEMU ever started. PF31 kills the stale session + stale QEMU at startup, frees ports 5555/55595/55598 (netstat + taskkill fallback), binds the listeners with SO_REUSEADDR + retry, and Stop() now completes in seconds so a relaunch always works. ALSO: the launcher UI and the exe ICON are restored to the PF27 design you approved (START VM / STOP / 3 log tabs / status row). 4 GB RAM + 2 vCPUs kept. QEMU -append and hostfwd bytes UNCHANGED
+[21:07:26] FIX PF31 (SUPERSEDED - REGRESSION): the AM crash fix attempt - it removed the v10 houdini repair bind correctly (your 21:06 boot proved the repair covered the ISO's nb/ shims and the ARM lib hit the x86 linker = e_machine 40), but it ALSO wrote an ABI policy into default.prop/build.prop: ro.product.cpu.abilist=armeabi-v7a,armeabi + ro.product.cpu.abilist64= (EMPTY). app_process64 (the 64-bit zygote) reads ro.product.cpu.abilist64 at startup and aborts when it is empty - your 01:17 boot shows 63 SIGABRTs ('Unable to determine ABI list from property ro.product.cpu.abilist64.'), init restarted zygote every 10 s, sys.boot_completed NEVER arrived = the black screen you reported.
+[21:07:26] FIX PF32 (SUPERSEDED): BOTH stacked root causes removed at the root. (1) THE BLACK SCREEN: PF31's ABI append wrote ro.product.cpu.abilist64= (EMPTY) into default.prop - app_process64 (the 64-bit zygote) aborts at startup when that property is empty; your 01:17 boot shows 63 SIGABRTs, init restarted zygote every 10 s, sys.boot_completed NEVER arrived, kiosk v11 waited forever (alive 30s..300s, no 'boot completed') = the 10-minute black screen. PF32 restores PF20's EXACT field-proven ABI trio (abilist=x86_64,x86,armeabi-v7a,armeabi / abilist32=x86,armeabi-v7a,armeabi / abilist64=x86_64 - NEVER empty: zygote64 boots, arm64 installs are impossible, x86 apps stay native) via a default.prop append (first-wins prop loading - the PF31 readback proved appends take effect). (2) THE e_machine 40 CRASH: the ISO's houdini enabler (/system/bin/enable_nativebridge) is a DISABLED service that starts ONLY on persist.sys.nativebridge=1 - PF20 set it, PF29/30/31 dropped it, so the enabler never ran, /system/lib/libhoudini.so stayed the 0-byte placeholder and the ARM lib hit the x86 linker (reproduced in the PF32 sandbox test with the ISO 100% untouched). PF32 re-opens the gate (persist.sys.nativebridge=1) and adds a GUARDED translator safety net: only when the ISO has NO real translator AND NO houdini sfs of its own, the real translator carried by the initrd payload (amp/houdini.sfs) is bind-mounted onto the placeholder - the ISO's own arm tree with its nb/ bionic shims is NEVER covered (the v10 failure mode is structurally impossible). The kiosk still enforces pm install --abi armeabi-v7a + ULE self-heal, and kiosk v12 reports the boot wait every 60 s. QEMU -append and hostfwd bytes UNCHANGED; 4 GB RAM + 2 vCPUs kept; UI and icon unchanged (PF27 design).
+[21:07:26] FIX PF33 (SUPERSEDED): the freeze evidence kit - kiosk v13 AMWATCH/ANR instruments shipped and the fake 'adb device online' fix landed, but its serial watchdog was built on a broken assumption and it MURDERED your live boot: your 12/16 04:49 bundle shows Alight Motion VISIBLE on screen while the serial capture counted 0 bytes - the watchdog read that as a dead guest, killed QEMU at t=122 s (exit 0xFFFFFFFF) and auto-restarted it (that is exactly your 'AM came up, QEMU crashed and rebooted itself' report). The restart-once flag also never reset between START presses in the same window, so your later launches could never self-heal, and the adb monitor loop kept polling for 4 minutes after QEMU was already dead.
+[21:07:26] FIX PF34 (this build): FIVE root causes from your 12/16 bundle, fixed at the root. (1) THE SERIAL TOPOLOGY: the capture sat LISTENING on 55595 while QEMU's '-serial tcp:...' may connect-out, listen, or fail depending on the QEMU build - when both sides listen, NOBODY ever connects and the guest log is lost forever (0 bytes in every session of your bundle). PF34 flips to the deterministic classic design: QEMU LISTENS explicitly (-serial tcp:127.0.0.1:55595,server,nowait) and the launcher is a persistent CLIENT that retries every 0.5 s, logs every connect/disconnect/retry, and captures the WHOLE boot. (2) THE WATCHDOG THAT KILLED A LIVE BOOT: it now acts only while the capture is CONNECTED (never while waiting), and before killing it confirms guest death with a real adb shell roundtrip (echo amp-ok) - a live session is never killed again, whatever the capture does. The restart-once flag resets on every START press. (3) THE ZOMBIE ADB LOOP: your log shows adb polls for 4 minutes AFTER QEMU exited - the monitor loop now ends the moment QEMU is gone. (4) THE VANISHED DATA DISK: your 04:58 launch found Data\Android\system.qcow2 MISSING and booted a fresh EMPTY disk with NO Alight Motion anywhere = 'AM never launched'. The APK seed member is BACK in the initrd (the PF27-proven path): a fresh/missing disk now self-installs AM as armeabi-v7a automatically on boot; the launcher never deletes the data disk - if it vanished without you, check the antivirus quarantine. (5) THE REBUILD COST: the initrd (now base+segment+houdini+APK = ~140 MB) is rebuilt only when an input changed - a stamp file skips the rewrite when everything is unchanged. Sandbox PROOF for this build: a full TCG boot with a FRESH data disk through the NEW tcp serial topology captured the whole boot (banner v3.17.0, APK seed copied, kiosk install rc=0, primaryCpuAbi=armeabi-v7a, monkey launch, AMP-AMWATCH 'app is WORKING'). QEMU -append and hostfwd bytes UNCHANGED; 4 GB RAM + 2 vCPUs kept; UI and icon unchanged (PF27 design).
+[21:07:26] RAM: effective 4096 MB (host total 8130 MB, free 4574 MB, setting 4096 MB - honored as-is, no auto-clamp)
+[21:07:26] VM: 4096 MB RAM / 2 vCPUs (both cores, user demand) - WHPX + virtio-rng
+[21:07:26] INITRD: initrd.img.kiosk
+[21:07:27] PF34 INITRD: base = C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\Android\initrd.img (1358743 bytes, gzip signature ok - the stock android-x86 base)
+[21:07:28] PF34 APK SEED: cached AMP.apk.cpio.gz reused (88166429 bytes - built from the unchanged App\AlightMotion.apk)
+[21:07:28] PF34 INITRD: rebuilding FROM SCRATCH = base (1358743 B) + AMP.segment.cpio.gz (2362042 B, init v3.24.3) + houdini.cpio.gz (42193849 B, amp/houdini.sfs) + APK seed (88166429 B, amp/AM.apk) - nothing is appended to a previous file
+[21:07:28] PF34 INITRD: houdini.cpio.gz unchanged since the last verified launch - gzip header/trailer check only (cached full verification)
+[21:07:28] PF34 INITRD: done, total 134081063 bytes (127 MB) - clean concatenated gzip cpio archives, verified before swap
+[21:07:28] APK SEED: the initrd carries amp/AM.apk (94589080 bytes) - a fresh/missing data disk reinstalls Alight Motion automatically (guarded copy: no re-write while the seed is unchanged)
+[21:07:28] PREFLIGHT: initrd verified (134081063 bytes, all stream boundaries gzip-valid)
+[21:07:28] PF34 PORT: adb hostfwd port 5555 free
+[21:07:28] C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\QEMU\qemu-system-x86_64.exe -name "Alight Motion Portable - Android" -machine pc,vmport=off -m 4096 -smp 2,sockets=1 -accel whpx -cpu qemu64,-hypervisor,+ssse3,+sse4.1,+sse4.2,+popcnt,+cx16 -L "C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\share" -kernel "C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\Android\kernel" -initrd "C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\Android\initrd.img.kiosk" -append "root=/dev/ram0 console=tty0 console=ttyS0,115200 loglevel=7 SRC= DATA=/dev/block/vdb androidboot.selinux=permissive androidboot.loglevel=7 HWACCEL=0 nohz=off highres=off processor.max_cstate=1 intel_idle.max_cstate=0 enforcing=0 audit=0 nopv irqpoll random.trust_cpu=on" -drive "file=C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\Android\android-x86-9.0-r2-houdini.iso,format=raw,if=virtio,media=disk,readonly=on" -device VGA,edid=on -device qemu-xhci -device usb-tablet -device virtio-rng-pci -device intel-hda -device hda-duplex -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555 -device virtio-net-pci,netdev=net0 -drive "file=C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Data\Android\system.qcow2,if=virtio,format=qcow2,discard=unmap" -no-reboot -d guest_errors,cpu_reset -rtc base=localtime -serial tcp:127.0.0.1:55595,server,nowait -monitor tcp:127.0.0.1:55598 -display sdl,gl=off -D "C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Logs\qemu-debug.log"
+[21:07:28] QEMU ARGS: -append and hostfwd are byte-identical to the proven baseline; the VM runs with your 4 GB RAM and both CPU cores
+[21:07:28] Start (WHPX)
+[21:07:28] adb: initial device state unknown (state is now per-target: adb -s 127.0.0.1:5555)
+[21:07:29] SERIAL: CONNECTED to the QEMU serial server (tcp://127.0.0.1:55595) - guest output flows now (kernel log + AMP/AMP-KIOSK lines); first byte will confirm capture
+[21:07:32] SERIAL: guest serial attached - first bytes are arriving (boot evidence is being captured)
+[21:07:32] SERIAL: first byte received - boot evidence is flowing into Guest-Serial.log
+[21:07:34] adb: state (none) -> unknown
+[21:07:43] SERIAL: 25629 bytes captured (t=15s) - capture CONNECTED to the QEMU serial server
+[21:07:58] SERIAL: 35308 bytes captured (t=30s) - capture CONNECTED to the QEMU serial server
+[21:08:13] SERIAL: 40472 bytes captured (t=45s) - capture CONNECTED to the QEMU serial server
+[21:08:28] SERIAL: 50958 bytes captured (t=60s) - capture CONNECTED to the QEMU serial server
+[21:08:32] adb: reconnect handshake done, state=unknown
+[21:08:44] SERIAL: 61061 bytes captured (t=75s) - capture CONNECTED to the QEMU serial server
+[21:08:59] SERIAL: 67814 bytes captured (t=90s) - capture CONNECTED to the QEMU serial server
+[21:09:14] SERIAL: 87522 bytes captured (t=105s) - capture CONNECTED to the QEMU serial server
+[21:09:29] SERIAL: 88757 bytes captured (t=120s) - capture CONNECTED to the QEMU serial server
+[21:09:44] SERIAL: 88757 bytes captured (t=135s) - capture CONNECTED to the QEMU serial server
+[21:09:50] adb: reconnect handshake done, state=unknown
+[21:09:59] SERIAL: 89019 bytes captured (t=150s) - capture CONNECTED to the QEMU serial server
+[21:10:14] SERIAL: 89121 bytes captured (t=165s) - capture CONNECTED to the QEMU serial server
+[21:10:29] SERIAL: 89250 bytes captured (t=180s) - capture CONNECTED to the QEMU serial server
+[21:10:44] SERIAL: 89272 bytes captured (t=195s) - capture CONNECTED to the QEMU serial server
+[21:10:59] SERIAL: 89550 bytes captured (t=210s) - capture CONNECTED to the QEMU serial server
+[21:11:08] adb: reconnect handshake done, state=unknown
+[21:11:14] SERIAL: 89550 bytes captured (t=226s) - capture CONNECTED to the QEMU serial server
+[21:11:31] SERIAL: 89931 bytes captured (t=242s) - capture CONNECTED to the QEMU serial server
+[21:11:46] SERIAL: 91083 bytes captured (t=257s) - capture CONNECTED to the QEMU serial server
+[21:12:01] SERIAL: 92428 bytes captured (t=273s) - capture CONNECTED to the QEMU serial server
+[21:12:16] SERIAL: 92940 bytes captured (t=288s) - capture CONNECTED to the QEMU serial server
+[21:12:27] adb: reconnect handshake done, state=unknown
+[21:12:31] SERIAL: 93193 bytes captured (t=303s) - capture CONNECTED to the QEMU serial server
+[21:12:46] SERIAL: 93193 bytes captured (t=318s) - capture CONNECTED to the QEMU serial server
+[21:13:01] SERIAL: 93728 bytes captured (t=333s) - capture CONNECTED to the QEMU serial server
+[21:13:16] SERIAL: 93728 bytes captured (t=348s) - capture CONNECTED to the QEMU serial server
+[21:13:31] SERIAL: 93857 bytes captured (t=363s) - capture CONNECTED to the QEMU serial server
+[21:13:43] adb: reconnect handshake done, state=unknown
+[21:13:46] SERIAL: 94110 bytes captured (t=378s) - capture CONNECTED to the QEMU serial server
+[21:14:02] SERIAL: 94302 bytes captured (t=393s) - capture CONNECTED to the QEMU serial server
+[21:14:17] SERIAL: 94302 bytes captured (t=408s) - capture CONNECTED to the QEMU serial server
+[21:14:32] SERIAL: 94452 bytes captured (t=423s) - capture CONNECTED to the QEMU serial server
+[21:14:47] SERIAL: 94555 bytes captured (t=438s) - capture CONNECTED to the QEMU serial server
+[21:14:56] adb: reconnect handshake done, state=unknown
+[21:15:02] SERIAL: 94706 bytes captured (t=453s) - capture CONNECTED to the QEMU serial server
+[21:15:17] SERIAL: 94706 bytes captured (t=468s) - capture CONNECTED to the QEMU serial server
+[21:15:32] SERIAL: 94856 bytes captured (t=483s) - capture CONNECTED to the QEMU serial server
+[21:15:47] SERIAL: 94959 bytes captured (t=498s) - capture CONNECTED to the QEMU serial server
+[21:16:02] SERIAL: 95151 bytes captured (t=513s) - capture CONNECTED to the QEMU serial server
+[21:16:08] adb: reconnect handshake done, state=unknown
+[21:16:17] SERIAL: 95151 bytes captured (t=529s) - capture CONNECTED to the QEMU serial server
+[21:16:32] SERIAL: 95430 bytes captured (t=544s) - capture CONNECTED to the QEMU serial server
+[21:16:48] SERIAL: 95430 bytes captured (t=559s) - capture CONNECTED to the QEMU serial server
+[21:17:03] SERIAL: 95682 bytes captured (t=574s) - capture CONNECTED to the QEMU serial server
+[21:17:18] SERIAL: 99768 bytes captured (t=589s) - capture CONNECTED to the QEMU serial server
+[21:17:26] adb: reconnect handshake done, state=unknown
+[21:17:33] SERIAL: 113762 bytes captured (t=604s) - capture CONNECTED to the QEMU serial server
+[21:17:48] SERIAL: 136457 bytes captured (t=619s) - capture CONNECTED to the QEMU serial server
+[21:18:03] SERIAL: 146385 bytes captured (t=634s) - capture CONNECTED to the QEMU serial server
+[21:18:18] SERIAL: 151620 bytes captured (t=649s) - capture CONNECTED to the QEMU serial server
+[21:18:33] SERIAL: 152931 bytes captured (t=664s) - capture CONNECTED to the QEMU serial server
+[21:18:39] STOP: graceful powerdown requested
+[21:18:39] SERIAL: capture paused (VM stopping)
+[21:18:54] adb: reconnect handshake done, state=unknown
+[21:18:55] QEMU exited, code 0x0
+[21:18:56] SERIAL: capture paused (QEMU exited - the client stops retrying until the next START)
+[21:18:58] STOP: QEMU ended after graceful attempts
+[21:18:59] adb: QEMU is not running - adb monitor ends (PF34: no zombie polling after exit)

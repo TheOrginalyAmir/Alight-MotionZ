@@ -1,0 +1,67 @@
+qemu 8931
+t+26s: ['Detecting Android-x86... found at /dev/vdb']
+t+52s: ['27.72 8.68', '47.22 8.89']
+t+78s: ['getprop sys.boot_completed; cat /proc/uptime', '73.53 9.06']
+t+104s: ['getprop sys.boot_completed; cat /proc/uptime', '99.77 9.27']
+t+130s: ['getprop sys.boot_completed; cat /proc/uptime', '126.17 9.47']
+t+156s: ['getprop sys.boot_completed; cat /proc/uptime', '153.44 9.81']
+t+182s: ['Detecting Android-x86... found at /dev/vdb']
+t+208s: ['getprop sys.boot_completed; cat /proc/uptime', '40.54 8.63']
+t+234s: ['getprop sys.boot_completed; cat /proc/uptime', '66.95 9.15']
+t+260s: ['getprop sys.boot_completed; cat /proc/uptime', '94.04 9.22']
+t+286s: ['getprop sys.boot_completed; cat /proc/uptime', '118.44 9.29']
+t+312s: ['getprop sys.boot_completed; cat /proc/uptime', '146.06 9.33']
+t+338s: ['ot_completed; cat /proc/uptime', 'Detecting Android-x86... found at /dev/vdb']
+t+365s: ['31.17 9.23']
+t+391s: ['getprop sys.boot_completed; cat /proc/uptime', '52.85 10.03']
+t+417s: ['getprop sys.boot_completed; cat /proc/uptime', '79.77 10.16']
+
+=== RUNTIME-EXC ===
+logcat -d -s AndroidRuntime:E 2>&1 | grep -vE 'Error reporting|Nul
+AndroidRuntime:E 2>&1 | grep -vE 'Error reporting|Nul                         <lPointerException: Attemp
+rep -vE 'Error reporting|NullPointerException: Attemp                         <t to invoke interface met
+NullPointerException: Attempt to invoke interface met                         <hod' | head -40
+
+--------- beginning of main
+--------- beginning of system
+console:/ # 
+
+=== SS-PROGRESS ===
+
+12-01 17:02:47.473  1282  1282 D SystemServerTiming: StartBootPhaseLockSettingsReady took to complete: 751ms
+12-01 17:02:47.474  1282  1282 I SystemServer: StartBootPhaseSystemServicesReady
+12-01 17:02:50.692  1282  1282 D SystemServerTiming: StartBootPhaseSystemServicesReady took to complete: 3219ms
+12-01 17:02:50.693  1282  1282 I SystemServer: MakeWindowManagerServiceReady
+12-01 17:02:51.095  1282  1282 D SystemServerTiming: MakeWindowManagerServiceReady took to complete: 402ms
+12-01 17:02:51.104  1282  1282 I SystemServer: MakePowerManagerServiceReady
+12-01 17:02:51.969  1282  1282 D SystemServerTiming: MakePowerManagerServiceReady took to complete: 865ms
+12-01 17:02:51.970  1282  1282 I SystemServer: MakePackageManagerServiceReady
+12-01 17:02:52.786  1282  1282 D SystemServerTiming: MakePackageManagerServiceReady took to complete: 816ms
+12-01 17:02:52.787  1282  1282 I SystemServer: MakeDisplayManagerServiceReady
+12-01 17:02:52.955  1282  1282 D SystemServerTiming: MakeDisplayManagerServiceReady took to complete: 168ms
+12-01 17:02:52.955  1282  1282 I SystemServer: StartDeviceSpecificServices
+12-01 17:02:52.956  1282  1282 D SystemServerTiming: StartDeviceSpecificServices took to complete: 0ms
+12-01 17:02:52.956  1282  1282 I SystemServer: StartBootPhaseDeviceSpecificServicesReady
+12-01 17:02:52.959  1282  1282 D SystemServerTiming: StartBootPhaseDeviceSpecificServicesReady took to complete: 3ms
+12-01 17:02:53.370  1282  1282 I SystemServer: Making services ready
+12-01 17:02:53.371  1282  1282 I SystemServer: StartActivityManagerReadyPhase
+12-01 17:02:57.023  1282  1282 D SystemServerTiming: StartActivityManagerReadyPhase took to complete: 3651ms
+12-01 17:02:57.023  1282  1282 I SystemServer: StartObservingNativeCrashes
+12-01 17:02:57.087  1282  1282 D SystemServerTiming: StartObservingNativeCrashes took to complete: 60ms
+12-01 17:02:57.092  1282  1342 D SystemServerInitThreadPool: Started executing WebViewFactoryPreparation
+12-01 17:02:57.092  1282  1342 I SystemServer: WebViewFactoryPreparation
+12-01 17:02:57.093  1282  1282 I SystemServer: StartSystemUI
+12-01 17:02:57.267  1282  1282 D SystemServerTiming: StartSystemUI took to complete: 173ms
+12-01 17:02:57.267  1282  1282 I SystemServer: MakeNetworkManagementServiceReady
+console:/ # 
+
+=== PS ===
+ps -A | grep -E 'system_server|zygote64|bootanim' | head -6
+
+root          1134     1 3720624 150948 do_sys_poll         0 S zygote64
+graphics      1271     1 2246020  84028 binder_thread_read  0 S bootanimation
+system        1282  1134 3882112 172616 futex_wait_queue_me 0 S system_server
+console:/ # 
+
+DONE done= False
+qemu-system-x86_64: terminating on signal 15 from pid 8929 (python3)

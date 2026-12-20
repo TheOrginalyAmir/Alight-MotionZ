@@ -1,0 +1,132 @@
+Alight Motion Portable - Launcher v0.7.0 (full UI rebuild)
+==========================================================
+
+خلاصه (فارسی):
+---------------
+پنل قبلی کاملاً کنار گذاشته شد و رابط کاربری از صفر بر اساس عکس مرجع
+(neon) از نو ساخته شد. دو باگ جدی زمان اجرا هم پیدا و رفع شد:
+۱) DATA=/dev/block/vda به دیسک داده اشتباه اشاره می‌کرد (ISO فقط-خواندنی!)
+   در نتیجه /data هیچ‌وقت mount نمی‌شد و اندروید تا بی‌نهایت کرش‌لوپ
+   می‌شد (keystore/zygote در لاگ). حالا درست شده: vdb.
+۲) مسیر APK پیش‌فرض به Data\APK اشاره می‌کرد که در بستهٔ شما وجود ندارد —
+   برنامهٔ Alight Motion در App است. حالا خودکار App\AlightMotion.apk
+   پیدا می‌شود (با جست‌وجو و لاگ واضح).
+همچنین: آیکون واقعی برنامه استخراج و تمیز شد، فونت Nunito اضافه شد،
+حالت FullScreen قفل‌شده حذف شد (پنجرهٔ معمولی قابل‌تغییر اندازه)، و
+کل رابط انیمیشنی و روون شد.
+
+WHAT CHANGED
+------------
+
+1) UI REBUILT FROM SCRATCH (matches your neon reference image)
+   - The v0.5.x panel you made and my older overlay are GONE.
+   - New design drawn 1:1 after your reference: dark navy background
+     with cyan waves top-left and purple waves bottom-right, dot grids,
+     sparkles, corner stripes; left nav rail (Home / Console / Settings /
+     About) with active glow card; center hero = REAL app icon tile with
+     "Alight Motion" wordmark ("Motion" in cyan) + "Create · Edit ·
+     Inspire"; big cyan->purple pill "Launch Alight Motion" with play
+     glyph and chevron; "Android Runtime Status" card (Ready/Booting/
+     Active/Stopped states) and "Runtime Info" card (Android 9.0, RAM,
+     CPU) with phone wireframe illustration; top bar with logo + version
+     pill + min/max/close; bottom status bar with Persian status (RTL).
+
+2) UNIFORM SCALING — the "dirty and wrong" rendering is fixed
+   - Everything is designed on a 1600x900 canvas and drawn with ONE
+     uniform scale factor. Circles stay circles, text never stretches.
+     The old build stretched X and Y independently -> distorted UI.
+
+3) NOT LOCKED FULLSCREEN ANYMORE
+   - Opens as a normal floating window (~82% of the screen, 16:9,
+     centered). Resizable from every edge, real Minimize / Maximize /
+     Restore buttons, drag by the top bar. Min window 900x506.
+
+4) REAL APP ICON (extracted + cleaned)
+   - The genuine Alight Motion swirl mark was recovered, background
+     removed, corners transparent. Now embedded as the EXE icon
+     (taskbar/explorer/window) and used everywhere in the UI
+     (hero tile, title bar, phone screen, About page, splash).
+   - Assets\app_icon.bin = the clean premultiplied sprite. If it is
+     missing the UI falls back to a vector swirl (still works).
+
+5) NUNITO FONT BUNDLED
+   - App\fonts\Nunito-Regular / SemiBold / Bold / ExtraBold.ttf
+     (downloaded from Google Fonts, OFL license), loaded privately.
+   - Persian status text still uses Vazirmatn (already in App\fonts).
+   - If the files are missing it silently falls back to Segoe UI.
+
+6) ANIMATIONS EVERYWHERE, ZERO IDLE COST
+   - Splash: the icon tile pops in with an overshoot + ring sweep +
+     glow, wordmark slides in, progress line, then fades out
+     (click/key skips). ~2.5 s.
+   - Main window fades in after the splash.
+   - Page transitions slide with easing; hover glows ease in/out;
+     pulsing status dots; floating hero icon; launch spinner while the
+     runtime boots; pulsing button glow.
+   - All dirty-rect based at 30 fps; the animation timer KILLS ITSELF
+     when nothing animates -> 0% idle CPU.
+
+7) RUNTIME FIX — why it "only logs and never runs"
+   - Your Guest-Serial.log shows the real cause: keystore aborts with
+     "/data/misc/keystore: No such file or directory" and zygote aborts
+     with "Error creating cache dir /data/dalvik-cache" in a loop.
+     That means /data was NEVER mounted.
+   - Root cause: with the kernel boot path the ISO is attached as the
+     FIRST virtio disk (/dev/block/vda) and the writable data qcow2
+     becomes vdb — but the kernel cmdline still said DATA=/dev/block/vda,
+     i.e. data = the READONLY ISO. Impossible to mount -> crash loop ->
+     adb never connects -> only logs.
+   - v0.7.0 sets DATA=/dev/block/vdb on the kernel path (and vda on the
+     plain -cdrom fallback path).
+   - Expected result on next Launch: data disk formats once, Android
+     boots fully, adb connects, Alight Motion installs from App\ and
+     opens automatically.
+
+8) APK PATH FIX
+   - Old default: Data\APK\alight-motion.apk (does not exist in your
+     bundle). New default: App\AlightMotion.apk, plus auto-probing of
+     known names and ANY *.apk inside App\.
+   - At every start the launcher writes one diagnostic block into
+     Logs\launcher.log: QEMU/ISO/Kernel/Initrd/Data disk/APK —
+     found or MISSING. If something "just logs", that block shows why.
+
+9) UNCHANGED ON PURPOSE
+   - WHPX ONLY (no TCG anywhere), anti-freeze boot flags kept,
+     serial log always captured, first-run disk creation, IdlePoll
+     toggle now on the Settings page, crash guard (code + address +
+     module + checkpoint in Logs\crash.log).
+
+FILES IN THIS UPDATE (incremental — copy over the old ones)
+-----------------------------------------------------------
+AlightMotionPortable.exe         -> portable root (replace)
+Assets\app_icon.bin              -> Assets\ (NEW file)
+App\fonts\Nunito-Regular.ttf     -> App\fonts\ (NEW)
+App\fonts\Nunito-SemiBold.ttf    -> App\fonts\ (NEW)
+App\fonts\Nunito-Bold.ttf        -> App\fonts\ (NEW)
+App\fonts\Nunito-ExtraBold.ttf   -> App\fonts\ (NEW)
+Source\launcher.c                -> full new source (single file)
+Source\build.bat                 -> builds v0.7.0
+Source\icon.rc + Source\app.ico  -> the embedded EXE icon
+Source\CHANGELOG_v0.7.0.txt      -> this file
+
+(Assets\launcher_background.bmp is no longer used by the new UI — the
+background is drawn procedurally now. You can keep or delete the file.)
+
+QUICK TEST CHECKLIST
+--------------------
+1. Replace the files above, run AlightMotionPortable.exe.
+2. Watch the splash: icon pops in with a ring sweep, wordmark slides in.
+3. The launcher opens as a WINDOW (not fullscreen). Try resizing from
+   the edges, maximize/restore, moving by the top bar.
+4. Press Launch. Watch the Console page: boot stage dots should start
+   moving (kernel -> init-1 -> init-2 -> ueventd -> services -> booted).
+5. First boot after this fix formats the data disk once (1-2 min).
+6. When adb connects, Alight Motion installs and opens by itself.
+7. If anything stalls >4 min, send me Logs\Guest-Serial.log tail +
+   Logs\launcher.log (the startup block shows what is missing).
+
+BUILD
+-----
+windres icon.rc -O coff -o icon.o
+clang -std=gnu11 -O2 -municode -mwindows -static launcher.c icon.o \
+      -o AlightMotionPortable.exe -lgdi32 -lmsimg32 -luser32 -lshell32 -lpsapi

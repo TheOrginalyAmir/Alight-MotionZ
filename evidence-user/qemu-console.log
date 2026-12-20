@@ -1,0 +1,3 @@
+C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\QEMU\qemu-system-x86_64.exe: -accel whpx: warning: WHPX: Failed to get performance monitoring features, hr=80370300
+C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\QEMU\qemu-system-x86_64.exe: warning: host doesn't support requested feature: CPUID[eax=80000001h].ECX.svm [bit 2]
+C:\AfterMotionZ - PC\AlightMotionPortable-v0.3\AlightMotionPortable\Runtime\QEMU\qemu-system-x86_64.exe: warning: host doesn't support requested feature: CPUID[eax=80000001h].ECX.svm [bit 2]

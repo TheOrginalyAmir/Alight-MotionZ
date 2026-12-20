@@ -1,0 +1,89 @@
+Alight Motion Portable - Launcher v0.7.1 (direct launch + speed)
+=================================================================
+
+خلاصه (فارسی):
+---------------
+دو مشکل گزارش‌شده روی v0.7.0 حل شد:
+۱) «الایت موشن داخلش نبود» — علتش این بود که لانچر فقط دنبال شناسهٔ ثابت
+   com.alightcreative.motion می‌گشت؛ نسخه‌های ماد (مثل AMZP) معمولاً
+   شناسهٔ پکیج خودشان را دارند. حالا لانچر «شناسه را خودش پیدا می‌کند»:
+   بعد از بوت، لیست پکیج‌های اندروید خوانده می‌شود و هر برنامه‌ای که
+   alight یا motion در اسمش باشد پیدا، نصب و باز می‌شود. اگر نصب شکست
+   بخورد، متن واقعی خطای adb هم نوار وضعیت و هم Logs\launcher.log نشان
+   داده می‌شود (دیگر خطای بی‌نام نیست).
+۲) «15 FPS» — انیمیشن‌های سیستم اندروید بعد از بوت خودکار خاموش می‌شوند
+   (window/transition/animator = 0) تا هر فریم مستقیم صرف خود برنامه شود،
+   صفحهٔ اندروید دیگر به خواب نمی‌رود، و بعد از باز شدن برنامه پنجرهٔ
+   اندروید خودکار جلوی همهٔ پنجره‌ها می‌آید.
+
+WHAT CHANGED (technical)
+------------------------
+1) PACKAGE AUTO-DISCOVERY (the "Alight Motion wasn't inside" fix)
+   - Old: pm path com.alightcreative.motion + monkey with the same fixed
+     id. Mods ship a different application id -> install succeeded but
+     the fixed-id launch found nothing, or install never ran.
+   - New AdbWorker flow:
+     boot complete -> pm list packages (-3, then full list as fallback)
+     -> first package containing "alight" (case-insensitive), else one
+     containing "motion" -> if none and App\*.apk exists: adb install
+     -r (real adb output captured) -> re-scan -> monkey -p <discovered>
+     -c android.intent.category.LAUNCHER 1.
+   - Every step is logged to Logs\launcher.log: found package id,
+     install output, launch result. Nothing is silent anymore.
+
+2) REAL adb ERRORS ARE VISIBLE
+   - Install/launch failures now put the actual adb text (for example
+     INSTALL_FAILED_UPDATE_INCOMPATIBLE) into the status bar and the
+     log, instead of a generic "adb failed" message.
+
+3) SPEED: GUEST TUNING (automatic, once per boot)
+   - settings put global window_animation_scale 0.0
+   - settings put global transition_animation_scale 0.0
+   - settings put global animator_duration_scale 0.0
+   - svc power stayon true (screen never sleeps mid-session)
+   - input keyevent KEYCODE_WAKEUP before launching the app
+   - On successful launch the QEMU/Android window is restored and put
+     in front automatically — Start -> Android -> Alight Motion opens
+     by itself.
+
+4) HONEST FPS NOTE (please read)
+   - The guest renders with SwiftShader (pure CPU software GL). Your
+     GT 610 cannot accelerate it: WHPX GPU paravirtualization needs a
+     WDDM 2.0+ driver and the last GT 610 driver is legacy 342.x, so
+     ALL Android rendering happens on your 2 CPU cores. That is the
+     hard ceiling — no QEMU flag can change it.
+   - What v0.7.1 does: animations off + 1280x720 default. The Android
+     UI and Alight Motion menus get noticeably smoother; inside the
+     heavy editor 30 FPS cannot be guaranteed on 2 cores.
+   - If you want more FPS: Settings -> Display Resolution -> 960x540
+     (about 2x the frame rate of 720p, same APK). RAM stays at your
+     current value; CPU is already 2/2.
+
+5) UNCHANGED ON PURPOSE
+   - WHPX only (no TCG), anti-freeze boot flags, DATA=vdb fix of
+     v0.7.0, windowed UI with your neon design, Nunito fonts, crash
+     guard, serial log capture.
+
+FILES IN THIS UPDATE (incremental — copy over the old ones)
+-----------------------------------------------------------
+AlightMotionPortable.exe            -> portable root (replace)
+Source\launcher.c                   -> full new source
+Source\build.bat                    -> builds v0.7.1
+Source\CHANGELOG_v0.7.1.txt         -> this file
+(icon.rc / app.ico unchanged from v0.7.0)
+
+QUICK TEST CHECKLIST
+--------------------
+1. Replace AlightMotionPortable.exe, run it, press Launch.
+2. Boot completes -> status bar walks through: adb connect -> boot ->
+   check app -> (install, first time only, some minutes) -> launch.
+3. The Android window comes to the front and Alight Motion opens by
+   itself. If the install fails, the status bar now shows the REAL
+   adb error — send Logs\launcher.log + Logs\Guest-Serial.log tail.
+4. For more FPS switch Settings -> Display Resolution to 960x540.
+
+BUILD
+-----
+windres icon.rc -O coff -o icon.o
+clang -std=gnu11 -O2 -municode -mwindows -static launcher.c icon.o \
+      -o AlightMotionPortable.exe -lgdi32 -lmsimg32 -luser32 -lshell32 -lpsapi

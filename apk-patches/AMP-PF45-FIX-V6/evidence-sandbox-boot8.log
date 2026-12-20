@@ -1,0 +1,1045 @@
+[    0.000000] Linux version 4.19.110-android-x86_64-g066cc1d (lh@android-x86) (gcc version 4.6 20120106 (prerelease) (GCC)) #1 SMP PREEMPT Wed Mar 25 11:32:46 CST 2020
+[    0.000000] Command line: root=/dev/ram0 console=tty0 console=ttyS0,115200 loglevel=7 SRC= DATA=/dev/blockroidboot.selinux=permissive androidboot.loglevel=7 HWACCEL=0 nohz=off highres=off processor.max_cstate=1 intel_idle.max_cstate=0 enforcing=0 audit=0 nopv irqpoll random.trust_cpu=on
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Centaur CentaurHauls
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+[    0.000000] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.000000] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+[    0.000000] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+[    0.000000] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+[    0.000000] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000009ffd9fff] usable
+[    0.000000] BIOS-e820: [mem 0x000000009ffda000-0x000000009fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 3199.998 MHz processor
+[    0.019185] last_pfn = 0x9ffda max_arch_pfn = 0x400000000
+[    0.021045] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.034675] found SMP MP-table at [mem 0x000f5470-0x000f547f]
+[    0.037258] Using GB pages for direct mapping
+[    0.041555] RAMDISK: [mem 0x98035000-0x9ffcffff]
+[    0.042351] ACPI: Early table checksum verification disabled
+[    0.043553] ACPI: RSDP 0x00000000000F52A0 000014 (v00 BOCHS )
+[    0.043821] ACPI: RSDT 0x000000009FFE239C 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.044639] ACPI: FACP 0x000000009FFE2248 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.045403] ACPI: DSDT 0x000000009FFE0040 002208 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.045502] ACPI: FACS 0x000000009FFE0000 000040
+[    0.045565] ACPI: APIC 0x000000009FFE22BC 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.045592] ACPI: HPET 0x000000009FFE233C 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.045615] ACPI: WAET 0x000000009FFE2374 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.050441] Zone ranges:
+[    0.050528]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.050578]   DMA32    [mem 0x0000000001000000-0x000000009ffd9fff]
+[    0.050591]   Normal   empty
+[    0.050615] Movable zone start for each node
+[    0.050663] Early memory node ranges
+[    0.050709]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.050718]   node   0: [mem 0x0000000000100000-0x000000009ffd9fff]
+[    0.051409] Zeroed struct page in unavailable ranges: 136 pages
+[    0.051619] Initmem setup node 0 [mem 0x0000000000001000-0x000000009ffd9fff]
+[    0.261691] ACPI: PM-Timer IO Port: 0x608
+[    0.286467] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.287043] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.287179] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.287520] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.287570] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.287700] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.287714] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.287996] Using ACPI (MADT) for SMP configuration information
+[    0.288063] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.288646] smpboot: Allowing 2 CPUs, 0 hotplug CPUs
+[    0.289534] [mem 0xa0000000-0xfffbffff] available for PCI devices
+[    0.289585] Booting paravirtualized kernel on bare hardware
+[    0.290044] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.290549] setup_percpu: NR_CPUS:8 nr_cpumask_bits:8 nr_cpu_ids:2 nr_node_ids:1
+[    0.321789] percpu: Embedded 43 pages/cpu s138648 r8192 d29288 u1048576
+[    0.324580] Built 1 zonelists, mobility grouping on.  Total pages: 644963
+[    0.324888] Kernel command line: root=/dev/ram0 console=tty0 console=ttyS0,115200 loglevel=7 SRC= DATA=/dev/block/vda androidboot.selinux=permissive androidboot.loglevel=7 HWACCEL=0 nohz=off highres=off processor.max_cstate=1 intel_idle.max_cstate=0 enforcing=0 audit=0 nopv irqpoll random.trust_cpu=on
+[    0.326694] audit: disabled (until reboot)
+[    0.326845] Misrouted IRQ fixup and polling support enabled
+[    0.326864] This may significantly impact system performance
+[    0.353716] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes)
+[    0.389012] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes)
+[    0.391214] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.411482] Memory: 2418232K/2620896K available (12319K kernel code, 1182K rwdata, 3684K rodata, 1492K init, 1336K bss, 202664K reserved, 0K cma-reserved)
+[    0.425701] ftrace: allocating 37405 entries in 147 pages
+[    0.600603] rcu: Preemptible hierarchical RCU implementation.
+[    0.600786] rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=2.
+[    0.600898] 	Tasks RCU enabled.
+[    0.600949] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.603744] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.611404] random: crng done (trusting CPU's manufacturer)
+[    0.629960] Console: colour VGA+ 80x25
+[    0.642994] console [tty0] enabled
+[    2.251621] console [ttyS0] enabled
+[    2.252770] ACPI: Core revision 20181003
+[    2.288593] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    2.301312] APIC: Switch to symmetric I/O mode setup
+[    2.311643] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    2.320873] tsc: Marking TSC unstable due to TSCs unsynchronized
+[    2.325271] Calibrating delay loop (skipped), value calculated using timer frequency.. 6399.99 BogoMIPS (lpj=3199998)
+[    2.327254] pid_max: default: 32768 minimum: 301
+[    2.329214] Security Framework initialized
+[    2.331242] SELinux:  Initializing.
+[    2.333653] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes)
+[    2.334279] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes)
+[    2.359088] x86/cpu: Activated the Intel User Mode Instruction Prevention (UMIP) CPU feature
+[    2.370304] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    2.370499] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    2.371088] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    2.374329] Spectre V2 : Spectre mitigation: kernel not compiled with retpoline; no mitigation available!
+[    2.374463] Speculative Store Bypass: Vulnerable
+[    2.382702] Freeing SMP alternatives memory: 28K
+[    2.492088] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+[    2.510668] Performance Events: PMU not available due to virtualization, using software events only.
+[    2.515414] rcu: Hierarchical SRCU implementation.
+[    2.528228] NMI watchdog: Perf NMI watchdog permanently disabled
+[    2.534184] smp: Bringing up secondary CPUs ...
+[    2.547444] x86: Booting SMP configuration:
+[    2.548356] .... node  #0, CPUs:      #1
+[    1.703019] x86/cpu: Activated the Intel User Mode Instruction Prevention (UMIP) CPU feature
+[    1.703019] calibrate_delay_direct() dropping max bogoMips estimate 3 = 16004980
+[    1.703019] calibrate_delay_direct() dropping max bogoMips estimate 0 = 14691489
+[    1.703019] calibrate_delay_direct() dropping max bogoMips estimate 1 = 7639783
+[    1.703019] calibrate_delay_direct() dropping max bogoMips estimate 4 = 5483940
+[    1.703019] calibrate_delay_direct() failed to get a good estimate for loops_per_jiffy.
+[    1.703019] Probably due to long platform interrupts. Consider using "lpj=" boot option.
+[    2.647457] smp: Brought up 1 node, 2 CPUs
+[    2.647678] smpboot: Max logical packages: 1
+[    2.649704] smpboot: Total of 2 processors activated (11020.28 BogoMIPS)
+[    2.656699] CPU1: update max cpu_capacity 1024
+[    2.658508] CPU1: update max cpu_capacity 1024
+[    2.679088] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    2.680293] futex hash table entries: 512 (order: 3, 32768 bytes)
+[    2.683948] pinctrl core: initialized pinctrl subsystem
+[    2.696446] RTC time: 23:03:13, date: 12/18/26
+[    2.709353] NET: Registered protocol family 16
+[    2.712526] schedtune: configured to support 6 boost groups
+[    2.721319] cpuidle: using governor ladder
+[    2.725356] ACPI: bus type PCI registered
+[    2.725610] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    2.734237] PCI: Using configuration type 1 for base access
+[    2.739577] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    2.739776] mtrr: your CPUs had inconsistent variable MTRR settings
+[    2.739926] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    2.740052] mtrr: probably your BIOS does not setup all CPUs.
+[    2.740088] mtrr: corrected configuration.
+[    2.940370] cryptd: max_cpu_qlen set to 1000
+[    2.945501] ACPI: Added _OSI(Module Device)
+[    2.945679] ACPI: Added _OSI(Processor Device)
+[    2.945784] ACPI: Added _OSI(3.0 _SCP Extensions)
+[    2.947209] ACPI: Added _OSI(Processor Aggregator Device)
+[    2.947480] ACPI: Added _OSI(Linux-Dell-Video)
+[    2.947596] ACPI: Added _OSI(Linux-Lenovo-NV-HDMI-Audio)
+[    2.990254] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    3.029250] ACPI: Interpreter enabled
+[    3.032340] ACPI: (supports S0 S3 S5)
+[    3.032535] ACPI: Using IOAPIC for interrupt routing
+[    3.034387] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    3.039824] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    3.153818] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    3.154831] acpi PNP0A03:00: _OSC: OS supports [ASPM ClockPM Segments MSI]
+[    3.155500] acpi PNP0A03:00: _OSC failed (AE_NOT_FOUND); disabling ASPM
+[    3.156558] acpi PNP0A03:00: fail to add MMCONFIG information, can't access extended PCI configuration space under this bridge.
+[    3.166519] acpiphp: Slot [3] registered
+[    3.167428] acpiphp: Slot [4] registered
+[    3.169112] acpiphp: Slot [5] registered
+[    3.169471] acpiphp: Slot [6] registered
+[    3.169696] acpiphp: Slot [7] registered
+[    3.170395] acpiphp: Slot [8] registered
+[    3.171224] acpiphp: Slot [9] registered
+[    3.172386] acpiphp: Slot [10] registered
+[    3.174169] acpiphp: Slot [11] registered
+[    3.174489] acpiphp: Slot [12] registered
+[    3.174711] acpiphp: Slot [13] registered
+[    3.175394] acpiphp: Slot [14] registered
+[    3.175681] acpiphp: Slot [15] registered
+[    3.177395] acpiphp: Slot [16] registered
+[    3.179457] acpiphp: Slot [17] registered
+[    3.180216] acpiphp: Slot [18] registered
+[    3.181302] acpiphp: Slot [19] registered
+[    3.182603] acpiphp: Slot [20] registered
+[    3.184271] acpiphp: Slot [21] registered
+[    3.184572] acpiphp: Slot [22] registered
+[    3.185448] acpiphp: Slot [23] registered
+[    3.187327] acpiphp: Slot [24] registered
+[    3.187613] acpiphp: Slot [25] registered
+[    3.189373] acpiphp: Slot [26] registered
+[    3.189664] acpiphp: Slot [27] registered
+[    3.190414] acpiphp: Slot [28] registered
+[    3.190735] acpiphp: Slot [29] registered
+[    3.192376] acpiphp: Slot [30] registered
+[    3.192641] acpiphp: Slot [31] registered
+[    3.196283] PCI host bridge to bus 0000:00
+[    3.196665] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    3.197133] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    3.197315] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    3.197479] pci_bus 0000:00: root bus resource [mem 0xa0000000-0xfebfffff window]
+[    3.197641] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    3.198174] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    3.221463] pci 0000:00:01.1: legacy IDE quirk: reg 0x10: [io  0x01f0-0x01f7]
+[    3.221905] pci 0000:00:01.1: legacy IDE quirk: reg 0x14: [io  0x03f6]
+[    3.223155] pci 0000:00:01.1: legacy IDE quirk: reg 0x18: [io  0x0170-0x0177]
+[    3.223348] pci 0000:00:01.1: legacy IDE quirk: reg 0x1c: [io  0x0376]
+[    3.228420] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    3.228662] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    3.294423] ACPI: PCI Interrupt Link [LNKA] (IRQs 5 *10 11)
+[    3.298396] ACPI: PCI Interrupt Link [LNKB] (IRQs 5 *10 11)
+[    3.300317] ACPI: PCI Interrupt Link [LNKC] (IRQs 5 10 *11)
+[    3.301371] ACPI: PCI Interrupt Link [LNKD] (IRQs 5 10 *11)
+[    3.301799] ACPI: PCI Interrupt Link [LNKS] (IRQs *9)
+[    3.316088] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    3.316088] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    3.316188] pci 0000:00:02.0: vgaarb: bridge control possible
+[    3.317193] vgaarb: loaded
+[    3.321088] SCSI subsystem initialized
+[    3.324244] ACPI: bus type USB registered
+[    3.326178] usbcore: registered new interface driver usbfs
+[    3.327622] usbcore: registered new interface driver hub
+[    3.329166] usbcore: registered new device driver usb
+[    3.330613] media: Linux media interface: v0.10
+[    3.331310] videodev: Linux video capture interface: v2.00
+[    3.334164] pps_core: LinuxPPS API ver. 1 registered
+[    3.334348] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    3.335333] PTP clock support registered
+[    3.344342] PCI: Using ACPI for IRQ routing
+[    3.364088] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    3.364403] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    3.371900] clocksource: Switched to clocksource hpet
+[    3.646825] VFS: Disk quotas dquot_6.6.0
+[    3.653261] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    3.664990] pnp: PnP ACPI init
+[    3.685752] pnp: PnP ACPI: found 6 devices
+[    3.765050] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    3.767608] NET: Registered protocol family 2
+[    3.784099] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes)
+[    3.784492] TCP established hash table entries: 32768 (order: 6, 262144 bytes)
+[    3.786286] TCP bind hash table entries: 32768 (order: 7, 524288 bytes)
+[    3.789453] TCP: Hash tables configured (established 32768 bind 32768)
+[    3.795149] UDP hash table entries: 2048 (order: 4, 65536 bytes)
+[    3.795636] UDP-Lite hash table entries: 2048 (order: 4, 65536 bytes)
+[    3.802026] NET: Registered protocol family 1
+[    3.802026] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    3.802026] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    3.802026] pci 0000:00:01.0: Activating ISA DMA hang workarounds
+[    3.802026] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    3.822516] Trying to unpack rootfs image as initramfs...
+[   11.877278] Freeing initrd memory: 130668K
+[   11.911345] Initialise system trusted keyrings
+[   11.945503] workingset: timestamp_bits=45 max_order=20 bucket_order=0
+[   11.949975] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[   11.950974] fuse init (API version 7.27)
+[   12.049868] NET: Registered protocol family 38
+[   12.050320] Key type asymmetric registered
+[   12.050502] Asymmetric key parser 'x509' registered
+[   12.050758] io scheduler noop registered
+[   12.050758] io scheduler deadline registered
+[   12.050758] io scheduler cfq registered (default)
+[   12.056002] io scheduler mq-deadline registered
+[   12.057621] io scheduler kyber registered
+[   12.070317] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[   12.085351] ACPI: Power Button [PWRF]
+[   12.087097] ACPI: ACPI: processor limited to max C-state 1
+[   12.153484] PCI Interrupt Link [LNKC] enabled at IRQ 11
+[   12.175022] PCI Interrupt Link [LNKD] enabled at IRQ 10
+[   12.187153] PCI Interrupt Link [LNKA] enabled at IRQ 10
+[   12.194493] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[   12.254295] 00:04: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[   12.267092] Linux agpgart interface v0.103
+[   12.393364] brd: module loaded
+[   12.479321] loop: module loaded
+[   13.047954] virtio_blk virtio1: [vda] 6291456 512-byte logical blocks (3.22 GB/3.00 GiB)
+[   13.521085] virtio_blk virtio2: [vdb] 1811124 512-byte logical blocks (927 MB/884 MiB)
+[   13.558621] VMware PVSCSI driver - version 1.0.7.0-k
+[   13.559626] hv_vmbus: registering driver hv_storvsc
+[   13.595479] scsi host0: ata_piix
+[   13.598358] scsi host1: ata_piix
+[   13.599777] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc120 irq 14
+[   13.600035] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc128 irq 15
+[   13.614506] tun: Universal TUN/TAP device driver, 1.6
+[   13.649592] Fusion MPT base driver 3.04.20
+[   13.657892] Copyright (c) 1999-2008 LSI Corporation
+[   13.658436] Fusion MPT SPI Host driver 3.04.20
+[   13.661298] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[   13.664471] ehci-pci: EHCI PCI platform driver
+[   13.665856] ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[   13.667321] ohci-pci: OHCI PCI platform driver
+[   13.673196] uhci_hcd: USB Universal Host Controller Interface driver
+[   13.674450] usbcore: registered new interface driver usb-storage
+[   13.674732] usbcore: registered new interface driver ums-alauda
+[   13.678527] usbcore: registered new interface driver ums-cypress
+[   13.678839] usbcore: registered new interface driver ums-datafab
+[   13.679085] usbcore: registered new interface driver ums_eneub6250
+[   13.679347] usbcore: registered new interface driver ums-freecom
+[   13.688126] usbcore: registered new interface driver ums-isd200
+[   13.690879] usbcore: registered new interface driver ums-jumpshot
+[   13.691195] usbcore: registered new interface driver ums-onetouch
+[   13.691850] usbcore: registered new interface driver ums-realtek
+[   13.692198] usbcore: registered new interface driver ums-sddr09
+[   13.695318] usbcore: registered new interface driver ums-sddr55
+[   13.697153] usbcore: registered new interface driver ums-usbat
+[   13.697919] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[   13.716408] serio: i8042 KBD port at 0x60,0x64 irq 1
+[   13.749410] serio: i8042 AUX port at 0x60,0x64 irq 12
+[   13.751763] hv_vmbus: registering driver hyperv_keyboard
+[   13.754495] mousedev: PS/2 mouse device common for all mice
+[   13.757168] rtc_cmos 00:05: RTC can wake from S4
+[   13.775535] rtc_cmos 00:05: registered as rtc0
+[   13.813897] rtc_cmos 00:05: setting system clock to 2026-12-18 23:03:24 UTC (1797635004)
+[   13.818008] rtc_cmos 00:05: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[   13.853710] IR Sharp protocol handler initialized
+[   13.853890] IR XMP protocol handler initialized
+[   13.854077] device-mapper: uevent: version 1.0.3
+[   13.854428] device-mapper: ioctl: 4.39.0-ioctl (2018-04-03) initialised: dm-devel@redhat.com
+[   13.857363] sdhci: Secure Digital Host Controller Interface driver
+[   13.857588] sdhci: Copyright(c) Pierre Ossman
+[   13.858059] sdhci-pltfm: SDHCI platform and OF driver helper
+[   13.860154] hidraw: raw HID events driver (C) Jiri Kosina
+[   13.863104] usbcore: registered new interface driver usbhid
+[   13.863305] usbhid: USB HID core driver
+[   13.873737] ashmem: initialized
+[   13.875613] oprofile: using NMI interrupt.
+[   13.896584] xt_time: kernel timezone is -0000
+[   13.914587] Initializing XFRM netlink socket
+[   13.916554] NET: Registered protocol family 10
+[   13.917805] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[   13.963394] Segment Routing with IPv6
+[   13.968254] mip6: Mobile IPv6
+[   13.975626] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[   13.987778] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[   13.992292] NET: Registered protocol family 17
+[   13.992974] NET: Registered protocol family 15
+[   13.993573] NET: Registered protocol family 35
+[   14.048518] mce: Using 10 MCE banks
+[   14.051169] AVX2 version of gcm_enc/dec engaged.
+[   14.051346] AES CTR mode by8 optimization enabled
+[   14.071879] registered taskstats version 1
+[   14.075040] Loading compiled-in X.509 certificates
+[   14.078141] Key type ._fscrypt registered
+[   14.081733] Key type .fscrypt registered
+[   14.082978] Key type fscrypt-provisioning registered
+[   14.087603] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[   14.091828] cdrom: Uniform CD-ROM driver Revision: 3.20
+[   14.101395]   Magic number: 6:345:100
+[   14.103237] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[   14.110326] Unstable clock detected, switching default tracing clock to "global"
+[   14.110326] If you want to keep using the local clock, then add:
+[   14.110326]   "trace_clock=local"
+[   14.110326] on the kernel command line
+[   14.518881] Freeing unused kernel image memory: 1492K
+[   14.545760] Write protecting the kernel read-only data: 18432k
+[   14.553269] Freeing unused kernel image memory: 2016K
+[   14.558813] Freeing unused kernel image memory: 412K
+[   14.562189] rodata_test: all tests were successful
+[   14.563391] Run /init as init process
+AMP: initrd init v3.25.2 (PF45) running - stock flow + GRALLOC-DRM COLOR FIX, kiosk v18 (FAST-FAIL net + LOG-LIVE + AMWATCH + ANR trace dump; gate/AMZ feed REMOVED - the PF44 APK has zero network), APK seed restored
+AMP: data mount (PF29): journal-kill - the journal is removed, NOTHING can ever replay at boot, zero silent stages
+AMP: tick #1 up=13s
+Detecting Android-x86...AMP: detect: SRC='' RAMDISK='ramdisk.img' DATA='/dev/block/vda'
+[   16.109034] EXT4-fs (vda): mounted filesystem without journal. Opts: (null)
+[   17.853961] EXT4-fs (loop1): mounted filesystem without journal. Opts: (null)
+ found at /dev/vdb
+AMP: PF45: data fs state bytes: 0100 (0100=clean 0200=ERRORS)
+AMP: journal-kill: /dev/block/vda already journalless (fast path)
+AMP: journal-kill: HAS_JOURNAL cleared + fs marked VALID - journalless from now on, nothing can ever replay again
+[   20.198695] EXT4-fs (vda): mounted filesystem without journal. Opts: errors=continue
+AMP: Data disk /dev/vda mounted rw (journalless - nothing to replay, instant)
+AMP: /data mounted (persistent data disk ready)
+AMP: data disk ready
+AMP: tick #2 up=19s
+AMP: tick #3 up=24s
+AMP: APK seed already current on the data disk (f9df5925f6d3e37fc5062bef71023e2f - no re-copy)
+AMP: patched ttm.ko preloaded (fork-panic fix active)
+AMP: PF32: ABI policy appended to default.prop (PF20 field-proven values; abilist64=x86_64 NON-EMPTY - the PF31 empty-write is impossible now)
+AMP: PF32: nativebridge gate open (persist.sys.nativebridge=1 - the ISO enabler starts on boot)
+AMP: PF39: bochs_drm blacklisted (modules.blacklist bind-mounted) - VESA fb path armed = COLOR FIX
+AMP: PF39: /sbin/modprobe shim installed - bochs_drm can never load (COLOR FIX v2)
+AMP: tick #4 up=29s
+AMP: PF32: houdini pair supplied by the initrd payload (arm tree + its own nb shims + translator 5198844B = ONE consistent package); the ISO tree stays intact underneath
+AMP: KIOSK13: houdini repair stays REMOVED - the ISO's own arm tree is never overwritten by a foreign tree; the payload pair is only supplied when the enabler has NO source at all
+AMP: kiosk v18 service armed in init.rc (install --abi v7a, ISO bridge untouched, SPLASH-STALL watch, LOG-LIVE mirror, live watcher, boot-stall reporter, AMWATCH + ANR trace dump)
+AMP: switching to Android init (initrd heartbeat ends here)
+AMP: initramfs stage complete - PF37 noload boot finished
+AMP: PF33: preflight - /android/init=2401264 bytes, system ready
+AMP: PF33: handoff method 1: exec switch_root (PID1)
+[   32.914717] init: init first stage started!
+[   32.950547] init: Using Android DT directory /proc/device-tree/firmware/android/
+[   32.958032] init: First stage mount skipped (missing/incompatible fstab in device tree)
+[   32.960384] init: Skipped setting INIT_AVB_VERSION (not in recovery mode)
+[   32.962613] init: Loading SELinux policy
+[   33.092740] SELinux:  Class process2 not defined in policy.
+[   33.093299] SELinux:  Permission nlmsg_readpriv in class netlink_route_socket not defined in policy.
+[   33.093699] SELinux:  Permission name_connect in class sctp_socket not defined in policy.
+[   33.093877] SELinux:  Permission association in class sctp_socket not defined in policy.
+[   33.094349] SELinux:  Class infiniband_pkey not defined in policy.
+[   33.094485] SELinux:  Class infiniband_endport not defined in policy.
+[   33.094631] SELinux:  Class xdp_socket not defined in policy.
+[   33.094770] SELinux:  Class perf_event not defined in policy.
+[   33.094909] SELinux: the above unknown classes and permissions will be denied
+[   33.096227] SELinux:  policy capability network_peer_controls=1
+[   33.096380] SELinux:  policy capability open_perms=1
+[   33.096493] SELinux:  policy capability extended_socket_class=1
+[   33.096612] SELinux:  policy capability always_check_network=0
+[   33.096745] SELinux:  policy capability cgroup_seclabel=0
+[   33.096862] SELinux:  policy capability nnp_nosuid_transition=0
+[   33.286509] selinux: SELinux: Loaded policy from /sepolicy
+[   33.286509] 
+[   33.475176] selinux: SELinux: Loaded file_contexts
+[   33.475176] 
+[   33.567209] init: init second stage started!
+[   33.705382] init: Using Android DT directory /proc/device-tree/firmware/android/
+[   33.783579] selinux: SELinux: Loaded file_contexts
+[   33.783579] 
+[   33.787238] init: Running restorecon...
+[   33.813980] selinux: SELinux:  Could not stat /dev/block: No such file or directory.
+[   33.813980] 
+[   33.857123] init: Couldn't load property file '/system/etc/prop.default': open() failed: No such file or directory: No such file or directory
+[   33.857984] init: Couldn't load property file '/prop.default': open() failed: No such file or directory: No such file or directory
+[   33.878013] init: Couldn't load property file '/odm/default.prop': open() failed: No such file or directory: No such file or directory
+[   33.878643] init: Couldn't load property file '/vendor/default.prop': open() failed: No such file or directory: No such file or directory
+[   33.894318] init: Created socket '/dev/socket/property_service', mode 666, user 0, group 0
+[   34.566393] ueventd: ueventd started!
+[   34.586624] selinux: SELinux: Loaded file_contexts
+[   34.586624] 
+[   34.588405] ueventd: Parsing file /ueventd.rc...
+[   34.603339] ueventd: Parsing file /vendor/ueventd.rc...
+[   34.603689] ueventd: Unable to read config file '/vendor/ueventd.rc': open() failed: No such file or directory
+[   34.604341] ueventd: Parsing file /odm/ueventd.rc...
+[   34.604599] ueventd: Unable to read config file '/odm/ueventd.rc': open() failed: No such file or directory
+[   34.606086] ueventd: Parsing file /ueventd.android_x86_64.rc...
+[   34.649240] ueventd: [libfs_mgr]fs_mgr_read_fstab_dt(): failed to read fstab from dt
+[   34.702186] ueventd: Parsing file /system/etc/modules.blacklist...
+[   35.614502] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[   36.048865] input: PC Speaker as /devices/platform/pcspkr/input/input4
+[   36.306514] piix4_smbus 0000:00:01.3: SMBus Host Controller at 0x700, revision 0
+[   37.619971] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[   38.311395] parport_pc 00:03: reported by Plug and Play ACPI
+[   38.313426] parport0: PC-style at 0x378, irq 7 [PCSPP(,...)]
+[   39.046125] Coldboot: took 4.358000 seconds
+[   40.960147] modprobe: net-pf-16-proto-9 
+[   41.872275] logd.auditd: start
+[   41.874038] logd.klogd: 40171852172
+[   42.665495] modprobe: acpi-cpufreq 
+[   43.484071] modprobe: sdcardfs 
+[   43.987717] Registering sdcardfs 0.1
+[   44.894356] virtio_net virtio0 wifi_eth: renamed from eth0
+[   45.354866] modprobe: rtnl-link-virt_wifi 
+[   46.356180] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   46.484421] modprobe: crypto-pkcs1pad(rsa,sha256) 
+[   47.048002] modprobe: crypto-pkcs1pad(rsa,sha256)-all 
+[   47.571012] cfg80211: Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   47.660172] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[   47.665512] cfg80211: failed to load regulatory.db
+[   48.755902] modprobe: uvesafb mode_option=1024x768-32 mtrr=3 scroll=redraw
+[   49.516457] uvesafb: SeaBIOS Developers, SeaBIOS VBE Adapter, Rev. 1, OEM: SeaBIOS VBE(C) 2011, VBE v3.0
+[   49.780113] uvesafb: VBIOS/hardware supports both DDC1 and DDC2 transfers
+[   49.791022] uvesafb: monitor limits: vf = 125 Hz, hf = 160 kHz, clk = 2550 MHz
+[   49.804743] uvesafb: scrolling: redraw
+[   49.901448] Console: switching to colour frame buffer device 128x48
+[   49.948186] uvesafb: framebuffer at 0xfd000000, mapped to 0x00000000d938c8fa, using 16384k, total 16384k
+[   49.950057] uvesafb: fb0: VESA VGA frame buffer device
+[   50.999334] selinux: avc:  denied  { set } for property=ro.hardware.sensors pid=1212 uid=0 gid=0 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=property_service permissive=1
+[   50.999334] 
+[   51.104758] selinux: avc:  denied  { set } for property=config.override_forced_orient pid=1213 uid=0 gid=0 scontext=u:r:toolbox:s0 tcontext=u:object_r:config_prop:s0 tclass=property_service permissive=1
+[   51.104758] 
+[   51.364584] selinux: avc:  denied  { set } for property=ro.radio.noril pid=1216 uid=0 gid=0 scontext=u:r:toolbox:s0 tcontext=u:object_r:radio_noril_prop:s0 tclass=property_service permissive=1
+[   51.364584] 
+[   51.393054] init: Service 'exec 1 (/system/bin/logwrapper /system/bin/sh /system/etc/init.sh)' (pid 1160) exited with status 0 waiting took 11.643000 seconds
+[   51.396015] init: processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
+[   51.402132] init: processing action (late-fs) from (/init.rc:381)
+[   51.403782] init: processing action (post-fs-data) from (/init.rc:389)
+[   51.410998] init: starting service 'vold'...
+[   51.979751] init: Command 'mkdir /data/app-lib 0771 system system' action=post-fs-data (/init.rc:484) took 69ms and succeeded
+[   52.178664] init: starting service 'exec 2 (/system/bin/vdc --wait cryptfs init_user0)'...
+[   54.471230] logd.daemon: reinit
+[   58.954792] init: Command 'start su_daemon' action=persist.sys.root_access=3 (/init.superuser.rc:16) took 178ms and succeeded
+[   59.050704] init: processing action (nonencrypted) from (/init.rc:685)
+[   59.151007] init: Could not start service 'flash_recovery' as part of class 'main': Cannot find '/system/bin/install-recovery.sh': No such file or directory
+console:/ # [   59.215934] init: starting service 'cameraserver'...
+[   59.397949] init: couldn't write 1250 to /dev/cpuset/camera-daemon/tasks: No such file or directory
+[   59.494365] init: starting service 'drm'...
+[   59.747948] init: starting service 'incidentd'...
+[   59.858431] init: starting service 'installd'...
+[   59.985088] init: starting service 'keystore'...
+[   60.069240] init: starting service 'mediadrm'...
+AMP-KIOSK: v15 started (pid 1268)
+[   61.167200] service: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined.
+[   64.556067] healthd: No battery devices found
+[   65.485261] healthd: battery none chg=
+[   69.658851] init: Received control message 'interface_start' for 'android.hardware.usb.gadget@1.0::IUsbGadget/default' from pid: 1158 (/system/bin/hwservicemanager)
+AMP-HOUDINI: bridge=libnb.so
+[   70.906358] init: Could not find service hosting interface android.hardware.usb.gadget@1.0::IUsbGadget/default
+[   74.472432] init: Service 'usbd' (pid 1272) exited with status 0
+AMP-HOUDINI: abilist=x86_64,x86,armeabi-v7a,armeabi
+AMP-LOG-LIVE: I/houdini ( 1254): found /system/lib/libhoudini.so
+AMP-HOUDINI: isa.arm=x86
+[   83.553367] init: Service 'nativebridge' (pid 1248) exited with status 0
+[   84.480288] init: Received control message 'interface_start' for 'android.hardware.gatekeeper@1.0::IGatekeeper/default' from pid: 1158 (/system/bin/hwservicemanager)
+[   85.288745] init: Could not find service hosting interface android.hardware.gatekeeper@1.0::IGatekeeper/default
+[   87.266241] modprobe: netdev-dummy0 
+[   89.574206] init: Received control message 'interface_start' for 'android.hardware.keymaster@4.0::IKeymasterDevice/default' from pid: 1158 (/system/bin/hwservicemanager)
+[   89.654302] init: Could not find service hosting interface anDevice/default
+AMP-LOG-LIVE: D/AndroidRuntime( 1226): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+[   94.912591] init: Received control message 'interface_start' for 'android.hardware.keymaster@3.0::IKeymasterDevice/default' from pid: 1158 (/system/bin/hwservicemanager)
+[   95.193105] init: Could not find service hosting interface android.hardware.keymaster@3.0::IKeymasterDevice/default
+AMP-HOUDINI: nb32=40 shim files, arm=210 entries, arm64=208
+AMP-LOG-LIVE: D/AndroidRuntime( 1227): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+AMP-HOUDINI: libnb32=10660B libhoudini32=5198844B
+AMP-HOUDINI: nb shims present - ISO houdini layout intact (PF32)
+AMP-GFX: ro.hardware.egl= ro.hardware.gralloc= ro.hardware.hwcomposer=
+AMP-GFX: egl32=libGLES_android.so 
+[  103.447307] modprobe: dummy0 
+[  108.017003] init: Received control message 'interface_start' for 'android.hardware.camera.provider@2.4::ICameraProvider/external/0' from pid: 1158 (/system/bin/hwservicemanager)
+AMP-KIOSK: alive 30s (AM not running)
+AMP-GFX: egl64=libGLES_android.so 
+[  109.062329] init: Could not find service hosting interface android.hardware.camera.provider@2.4::ICameraProvider/external/0
+AMP-GFX: gralloc32=
+AMP-GFX: gralloc64=
+AMP-LOG-LIVE: I/houdini ( 1316): houdini enabled
+AMP-LOG-LIVE: I/libnb   ( 1227): Found /system/lib/libhoudini.so version 3
+AMP-LOG-LIVE: E/libnb   ( 1226): Unable to open /system/lib64/libhoudini.so: dlopen failed: file offset for the library "/system/lib64/libhoudini.so" >= file size: 0 >= 0
+[  116.003522] init: Received control message 'interface_start' for 'android.hardware.graphics.composer@2.1::IComposer/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  116.515735] init: Could not find service hosting interface android.hardware.graphics.composer@2.1::IComposer/default
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/egl/libEGL_swiftshader.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/libEGL  ( 1244): loaded /vendor/lib64/egl/libEGL_swiftshader.so
+[  119.071048] init: Received control message 'interface_start' for 'android.hardware.audio@4.0::IDevicesFactory/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  120.000550] init: Received control message 'interface_start' for 'android.hardware.audio@2.0::IDevicesFactory/msd' from pid: 1158 (/system/bin/hwservicemanager)
+[  120.001077] init: Could not find service hosting interface android.hardware.audio@2.0::IDevicesFactory/msd
+AMP-LOG-LIVE: D/libEGL  ( 1244): loaded /vendor/lib64/egl/libGLESv1_CM_swiftshader.so
+AMP-LOG-LIVE: D/libEGL  ( 1244): loaded /vendor/lib64/egl/libGLESv2_swiftshader.so[  120.296970] init: Received control message 'interface_start' for 'android.hardware.health@2.0::IHealth/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  120.297876] init: Could not find service hosting interface android.hardware.health@2.0::IHealth/default
+[  120.384285] init: Received control message 'interface_start' for 'android.hardware.audio.effect@4.0::IEffectsFactory/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  120.447360] init: Could not find service hosting interface android.hardware.audio.effect@4.0::IEffectsFactory/default
+[  120.468207] init: Received control message 'start' for 'bootanim' from pid: 1244 (/system/bin/surfaceflinger)
+AMP-LOG-LIVE: I/ComposerHal( 1244): falling back to gralloc module
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: W/gralloc ( 1244): page flipping not supported (yres_virtual=768, requested=1536)
+AMP-LOG-LIVE: I/gralloc ( 1244): using (fd=20)
+AMP-LOG-LIVE: I/gralloc ( 1244): id           = VESA VGA
+AMP-LOG-LIVE: I/gralloc ( 1244): xres         = 1024 px
+AMP-LOG-LIVE: I/gralloc ( 1244): yres         = 768 px
+AMP-LOG-LIVE: I/gralloc ( 1244): xres_virtual = 1024 px
+AMP-LOG-LIVE: I/gralloc ( 1244): yres_virtual = 768 px
+AMP-LOG-LIVE: I/gralloc ( 1244): bpp          = 32
+AMP-LOG-LIVE: I/gralloc ( 1244): r            = 16:8
+AMP-LOG-LIVE: I/gralloc ( 1244): g            =  8:8
+AMP-LOG-LIVE: I/gralloc ( 1244): b            =  0:8
+AMP-LOG-LIVE: I/gralloc ( 1244): width        = 163 mm (159.568100 dpi)
+AMP-LOG-LIVE: I/gralloc ( 1244): height       = 122 mm (159.895081 dpi)
+AMP-LOG-LIVE: I/gralloc ( 1244): refresh rate = 91.71 Hz
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  122.411555] capability: warning: `main' uses 32-bit capabilities (legacy support in use)
+[  125.701814] init: Service 'bootanim' (pid 1421) exited with status 0
+[  126.122263] healthd: battery none chg=
+AMP-LOG-LIVE: D/vndksupport( 1226): Loading /vendor/lib64/egl/libEGL_swiftshader.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/libEGL  ( 1226): loaded /vendor/lib64/egl/libEGL_swiftshader.so
+AMP-LOG-LIVE: D/libEGL  ( 1226): loaded /vendor/lib64/egl/libGLESv1_CM_swiftshader.so
+AMP-LOG-LIVE: D/libEGL  ( 1226): loaded /vendor/lib64/egl/libGLESv2_swiftshader.so
+[  137.883171] input: Android Power Button as /devices/virtual/input/input5
+AMP-KIOSK: alive 60s (AM not running)
+AMP-LOG-LIVE: W/installd( 1253): Ignoring /data/data/com.alightcreative.motion/lib with unexpected GID 0 instead of 10040
+[  146.260643] init: Received control message 'interface_start' for 'android.hardware.health@2.0::IHealth/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  146.275825] init: Could not find service hosting interface android.hardware.health@2.0::IHealth/default
+[  146.397651] healthd: battery none chg=
+[  146.452377] healthd: battery none chg=
+[  148.873596] init: Received control message 'interface_start' for 'android.hardware.vibrator@1.0::IVibrator/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  148.898964] init: Could not find service hosting interface android.hardware.vibrator@1.0::IVibrator/default
+[  149.006440] init: Received control message 'interface_start' for 'android.hardware.vibrator@1.0::IVibrator/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  149.117431] init: Could not find service hosting interface android.hardware.vibrator@1.0::IVibrator/default
+[  149.284784] init: Received control message 'interface_start' for 'android.hardware.vibrator@1.0::IVibrator/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  149.351382] init: Could not find service hosting interface android.hardware.vibrator@1.0::IVibrator/default
+[  149.368500] init: Received control message 'interface_start' for 'android.hardware.ir@1.0::IConsumerIr/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  149.391395] init: Could not find service hosting interface android.hardware.ir@1.0::IConsumerIr/default
+[  159.985870] init: Received control message 'interface_start' for 'android.hardware.thermal@1.0::IThermal/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  159.989521] init: Could not find service hosting interface android.hardware.thermal@1.0::IThermal/default
+[  160.705305] init: Received control message 'interface_start' for 'android.hardware.contexthub@1.0::IContexthub/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  160.747388] init: Could not find service hosting interface android.hardware.contexthub@1.0::IContexthub/default
+[  162.157112] init: Received control message 'interface_start' for 'android.hardware.weaver@1.0::IWeaver/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  162.186281] init: Could not find service hosting interface android.hardware.weaver@1.0::IWeaver/default
+[  162.267277] init: Received control message 'interface_start' for 'android.hardware.authsecret@1.0::IAuthSecret/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  162.295222] init: Could not find service hosting interface android.hardware.authsecret@1.0::IAuthSecret/default
+AMP-LOG-LIVE: D/vndksupport( 1227): Loading /vendor/lib/egl/libEGL_swiftshader.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/libEGL  ( 1227): loaded /vendor/lib/egl/libEGL_swiftshader.so
+[  167.847015] sdcardfs version 2.0
+[  167.847183] sdcardfs: dev_name -> /data/media
+[  167.847250] sdcardfs: options -> fsuid=1023,fsgid=1023,multiuser,derive_gid,default_normal,mask=6,userid=0,gid=1015
+[  167.847376] sdcardfs: mnt -> 00000000f7e674ba
+[  167.854325] sdcardfs: mounted on top of /data/media type ext4
+[  167.856161] Remount options were mask=23,gid=9997 for vfsmnt 000000004b4a9cd1.
+[  167.856431] sdcardfs : options - debug:1
+[  167.856502] sdcardfs : options - gid:9997
+[  167.856574] sdcardfs : options - mask:23
+[  167.864520] Remount options were mask=7,gid=9997 for vfsmnt 00000000be536df2.
+[  167.864698] sdcardfs : options - debug:1
+[  167.864752] sdcardfs : options - gid:9997
+[  167.864813] sdcardfs : options - mask:7
+AMP-KIOSK: alive 90s (AM not running)
+AMP-LOG-LIVE: D/libEGL  ( 1227): loaded /vendor/lib/egl/libGLESv1_CM_swiftshader.so
+AMP-LOG-LIVE: D/libEGL  ( 1227): loaded /vendor/lib/egl/libGLESv2_swiftshader.so
+[  184.450241] init: Received control message 'interface_start' for 'android.hardware.gnss@1.1::IGnss/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  184.561213] init: Could not find service hosting interface android.hardware.gnss@1.1::IGnss/default
+[  184.595558] init: Received control message 'interface_start' for 'android.hardware.gnss@1.0::IGnss/default' from pid: 1158 (/system/bin/hwservicemanager)
+[  184.648936] init: Could not find service hosting interface android.hardware.gnss@1.0::IGnss/default
+AMP-LOG-LIVE: I/AndroidRuntime( 1742): VM exiting with result code 0, cleanup skipped.
+AMP-EVT-LIVE: 12-18 23:06:27.628  1435  1811 I am_proc_died: [0,1742,WebViewLoader-x86,-700,0]
+AMP-EVT-LIVE: 12-18 23:06:27.789  1435  1811 I am_low_memory: 6
+AMP-LOG-LIVE: I/AndroidRuntime( 1768): VM exiting with result code 0, cleanup skipped.
+AMP-EVT-LIVE: 12-18 23:06:29.218  1435  1811 I am_proc_died: [0,1768,WebViewLoader-x86_64,-700,0]
+AMP-EVT-LIVE: 12-18 23:06:29.437  1435  1811 I am_low_memory: 5
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: waiting for boot... 60s (zygote aborts would stream here as AMP-CRASH-LIVE lines; AMWATCH starts beating once AM runs)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 1826): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1826): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-KIOSK: alive 120s (AM not running)
+AMP-EVT-LIVE: 12-18 23:06:34.411  1435  1456 I am_anr  : [0,1691,com.android.systemui,818429453,executing service com.android.systemui/.keyguard.KeyguardService]
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1244): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  221.507905] init: Untracked pid 1916 exited with status 0
+[  221.546418] init: Untracked pid 1919 exited with status 0
+[  222.411488] init: Untracked pid 1928 exited with status 0
+[  222.478158] init: Untracked pid 1926 exited with status 0
+[  224.075988] init: Untracked pid 1934 exited with status 0
+[  224.117551] init: Untracked pid 1936 exited with status 0
+[  224.987744] init: Untracked pid 1942 exited with status 0
+[  225.005859] init: Untracked pid 1944 exited with status 0
+[  225.807489] init: Untracked pid 1949 exited with status 0
+[  225.906573] init: Untracked pid 1951 exited with status 0
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: alive 150s (AM not running)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 1691): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1691): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1691): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/gralloc ( 1691): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 1691): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/gralloc ( 1691): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1691): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 1435): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 1435): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+[  270.365297] init: processing action (sys.boot_completed=1) from (/init.rc:724)
+[  270.366908] init: processing action (sys.boot_completed=1) from (/init.rc:783)
+[  270.367973] init: Sending signal 9 to service 'adbd' (pid 1247) process group...
+[  270.449228] libprocessgro uid 0 pid 1247 in 80ms
+AMP-KIOSK: alive 180s (AM not running)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: boot completed
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  272.948245] init: Command 'restart adbd' action=sys.boot_completed=1 (/init.rc:785) took 2579ms and succeeded
+[  273.012513] init: Service 'adbd' (pid 1247) received signal 9
+[  273.050065] init: processing action (sys.boot_completed=1) from (/init.android_x86_64.rc:108)
+[  273.060374] init: starting service 'adbd'...
+[  273.465034] init: starting service 'exec 4 (/system/bin/logwrapper /system/bin/sh /system/etc/init.sh bootcomplete)'...
+[  273.782837] init: SVC_EXEC pid 2024 (uid 0 gid 0+0 context u:r:init:s0) started; waiting...
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: service ANR timeouts raised to 300s (first-run translation blocks the main thread - no more mid-translation kills)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 2055): Loading /vendor/lib64/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-KIOSK: alive 210s (AM not running)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  284.009007] modprobe: net-pf-31 
+[  317.052693] Bluetooth: Core ver 2.22
+[  317.117131] NET: Registered protocol family 31
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  317.361131] Bluetooth: HCI device and connection manager initialized
+[  317.362183] Bluetooth: HCI socket layer initialized
+[  317.362377] Bluetooth: L2CAP socket layer initialized
+[  317.372280] Bluetooth: SCO socket layer initialized
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  325.659350] init: Service 'exec 4 (/system/bin/logwrapper /system/bin/sh /system/etc/init.sh bootcomplete)' (pid 2024) exited with status 0 waiting took 52.158001 seconds
+[  325.705258] init: processing action (sys.boot_completed=1 && sys.logbootcomplete=1) from (/system/etc/init/bootstat.rc:70)
+[  325.772038] init: starting service 'exec 5 (/system/bin/bootstat --set_system_boot_reason --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)'...
+[  325.989288] init: Command 'exec_background - system log -- /system/bin/bootstat --set_system_boot_reason --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l' action=sys.boot_completed=1 && sys.logbootcomplete=1 (/system/etc/init/bootstat.rc:76) took 243ms and succeeded
+[  326.057281] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi-events.rc:20)
+AMP-LOG-LIVE: D/AndroidRuntime( 2040): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.[  331.446131] sched: RT throttling activated
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+[  337.486509] init: Command 'mkdir /sys/kernel/debug/tracing/instances/wifi 711' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi-events.rc:22) took 11428ms and succeeded
+[  337.947539] init: processing action (ro.boot.bootreason=*) from (/system/etc/init/bootstat.rc:4)
+[  339.483860] init: Service 'exec 5 (/system/bin/bootstat --set_system_boot_reason --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2128) exited with status 0
+AMP-EVT-LIVE: 12-18 23:09:01.285  1435  1456 I am_anr  : [0,2050,android.process.media,952647237,Broadcast of Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.downloads/.DownloadReceiver (has extras) }]
+AMP-LOG-LIVE: E/libnb   ( 2040): Unable to open /system/lib64/libhoudini.so: dlopen failed: file offset for the library "/system/lib64/libhoudini.so" >= file size: 0 >= 0
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/nativebridge( 2040): Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: No such file or directory
+AMP-KIOSK: alive 240s (AM not running)
+AMP-EVT-LIVE: 12-18 23:09:05.073  1435  1456 I am_kill : [0,2050,android.process.media,500,bg anr]
+AMP-EVT-LIVE: 12-18 23:09:14.733  1435  1811 I am_proc_died: [0,2050,android.process.media,500,9]
+AMP-LOG-LIVE: D/AndroidRuntime( 2040): Calling main entry com.android.commands.svc.Svc
+AMP-LOG-LIVE: D/AndroidRuntime( 2040): Shutting down VM
+AMP-KIOSK: screen kept on (svc power stayon + 30min timeout)
+[  369.767039] selinux: avc:  denied  { set } for property=service.adb.tcp.port pid=2154 uid=0 gid=0 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_prop:s0 tclass=property_service permissive=1
+[  369.767039] 
+[  370.002037] init: Received control message 'stop' for 'adbd' from pid: 2155 (stop adbd)
+[  370.002321] init: Sending signal 9 to service 'adbd' (pid 2023) process group...
+[  370.056103] libprocessgroup: Successfully killed process cgroup uid 0 pid 2023 in 53ms
+[  370.085086] init: Service 'adbd' (pid 2023) received signal 9
+[  370.086786] init: processing action (init.svc.adbd=stopped) from (/init.usb.configfs.rc:14)
+[  370.281516] init: Received control message 'start' for 'adbd' from pid: 2156 (start adbd)
+[  370.281898] init: starting service 'adbd'...
+AMP-KIOSK: adb tcp enabled (service.adb.tcp.port=5555)
+[  370.314206] init: Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: installed ABI OK (    primaryCpuAbi=armeabi-v7a)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: alive 270s (AM not running)
+AMP-KIOSK: runtime permissions granted: android.permission.READ_EXTERNAL_STORAGE android.permission.WRITE_EXTERNAL_STORAGE
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: captive-portal validation off (mode IGNORE) - the framework now reports the SLIRP network as connected
+AMP-KIOSK: fast-fail = outbound 80+443 REJECT (fully offline); loopback 127.0.0.0/8 accepted FIRST (AMZ :80 whitelist feed) - DNS/adb untouched
+AMP-KIOSK: launching (monkey, timeout 90)
+AMP-LOG-LIVE: D/AndroidRuntime( 2290): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+AMP-LOG-LIVE: E/libnb   ( 2290): Unable to open /system/lib64/libhoudini.so: dlopen failed: file offset for the library "/system/lib64/libhoudini.so" >= file size: 0 >= 0
+AMP-LOG-LIVE: W/nativebridge( 2290): Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: No such file or directory
+AMP-LOG-LIVE: D/AndroidRuntime( 2290): Calling main entry com.android.commands.monkey.Monkey
+AMP-LOG-LIVE: W/Monkey  ( 2290): args: [-p, com.alightcreative.motion, -c, android.intent.category.LAUNCHER, 1]
+AMP-LOG-LIVE: W/Monkey  ( 2290):  arg: "com.alightcreative.motion"
+AMP-LOG-LIVE: W/Monkey  ( 2290): data="com.alightcreative.motion"
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-KIOSK: alive 300s (AM not running)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: I/AndroidRuntime( 2290): VM exiting with result code 0.
+AMP-KIOSK: monkey rc=0
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/houdini ( 2369): [2369] Initialize library(version: 9.0.1b_y.50293 RELEASE)... successfully.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: I/FirebaseApp( 2369): Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+AMP-LOG-LIVE: E/AppLovinSdk( 2369): Caused by: com.google.android.gms.common.GooglePlayServicesNotAvailableException
+AMP-LOG-LIVE: I/FirebaseCrashlytics( 2369): Initializing Firebase Crashlytics 19.4.4 for com.alightcreative.motion
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-AMWATCH: t=330s pid=2369 threads=15 main=running cpu-ticks=509 (first beat - baseline set)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.internal.appset.zzd is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: I/FirebaseInitProvider( 2369): FirebaseApp initialization successful
+AMP-THREADS: 3 creative.motion(2369)|
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1691): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1691): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: I/FA      ( 2369):   adb shell setprop debug.firebase.analytics.app com.alightcreative.motion
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: E/FA      ( 2369): Unable to use remote or local measurement implementation. Please register the AppMeasurementService service in the app manifest
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 0, <32: 1, <64: 1, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: E/FA      ( 2369): Unable to use remote or local measurement implementation. Please register the AppMeasurementService service in the app manifest
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: E/FA      ( 2369): AppMeasurementService not registered/enabled
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-SHIELD: heavy phase (+30s/30s) - app reniced +10
+AMP-SHIELD: cpu +30s/30s - system breather 8s
+AMP-AMWATCH: t=360s pid=2369 threads=54 main=uninterruptible-io cpu=+30s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: E/FA      ( 2369): Unable to use remote or local measurement implementation. Please register the AppMeasurementService service in the app manifest
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: I/FirebaseApp( 2369): Device unlocked: initializing all Firebase APIs for app alt
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-SHIELD: cpu +54s/30s - system breather 8s
+AMP-AMWATCH: t=390s pid=2369 threads=62 main=uninterruptible-io cpu=+54s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: W/creative.motio( 2369): Long monitor contention with owner JSWrapper:liveShape:com.alightcreative.shapes.arc (2648) at java.lang.String java.lang.Runtime.nativeLoad(java.lang.String, java.lang.ClassLoader)(Runtime.java:-2) waiters=0 in void java.lang.Runtime.loadLibrary0(java.lang.ClassLoader, java.lang.String) for 18.138s
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-DUMP: up-t=576 pid=2369 threads=61
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 0, <32: 2, <64: 2, <128: 2, <256: 1, <512: 1, <1024: 1, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-SHIELD: cpu +42s/30s - system breather 8s
+AMP-AMWATCH: t=420s pid=2369 threads=65 main=uninterruptible-io cpu=+42s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-THREADS: 17 creative.motion(2369)|12 visualEffectsLo(2618)|8 DefaultDispatch(2555)|6 arch_disk_io_1(2562)|4 tive.shapes.arc(2648)|
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 0, <32: 2, <64: 3, <128: 3, <256: 2, <512: 2, <1024: 1, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: E/FA      ( 2369): Unable to use remote or local measurement implementation. Please register the AppMeasurementService service in the app manifest
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) identical 4 lines
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: E/GooglePlayServicesUtil( 2369): GooglePlayServices not available due to error 9
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) identical 20 lines
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: E/GooglePlayServicesUtil( 2369): GooglePlayServices not available due to error 9
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) identical 30 lines
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.rPC(Unknown Source:133)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.Z0(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$Sq.invokeSuspend(Unknown Source:30)
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: E/GooglePlayServicesUtil( 2369): GooglePlayServices not available due to error 9
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.rPC(Unknown Source:133)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.Z0(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$Y.invokeSuspend(Unknown Source:30)
+AMP-LOG-LIVE: W/Firestore( 2369): (25.1.4) [GrpcCallProvider]: Failed to update ssl context: com.google.android.gms.common.GooglePlayServicesNotAvailableException
+AMP-SHIELD: cpu +51s/30s - system breather 8s
+AMP-AMWATCH: t=450s pid=2369 threads=101 main=running cpu=+51s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) identical 1 line
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) FrescoIoBoundEx identical 7 lines
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) FrescoDecodeExe identical 1 line
+AMP-SHIELD: cpu +55s/30s - system breather 8s
+AMP-AMWATCH: t=480s pid=2369 threads=109 main=sleeping cpu=+55s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/vndksupport( 2369): Loading /vendor/lib/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/vndksupport( 2369): Loading /vendor/lib/hw/gralloc.default.so from current namespace instead of sphal namespace.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: I/ActivityManager( 1435): Displayed com.alightcreative.motion/com.alightcreative.app.motion.activities.main.MainActivity: +4m33s805ms
+AMP-LOG-LIVE: D/ProfileInstaller( 2369): Skipping profile installation for com.alightcreative.motion
+AMP-LOG-LIVE: W/system_server( 1435): Failed to determine oat file name for dex location /data/app/com.alightcreative.motion-kwYty8GXIvXMMb_Iwikz_w==/base.apk: Dalvik cache directory does not exist
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 1, <32: 4, <64: 5, <128: 4, <256: 2, <512: 2, <1024: 2, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: D/gralloc ( 1244): Registering a buffer in the process that created it. This may cause memory ordering problems.
+AMP-LOG-LIVE: W/GooglePlayServicesUtil( 2369): com.alightcreative.motion requires the Google Play Store, but it is missing.
+AMP-LOG-LIVE: W/GoogleApiManager( 2369): The service for com.google.android.gms.common.internal.service.zap is not available: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+AMP-DUMP: up-t=726 pid=2369 threads=116
+AMP-SHIELD: cpu +33s/30s - system breather 8s
+AMP-AMWATCH: t=510s pid=2369 threads=116 main=uninterruptible-io cpu=+33s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: I/chatty  ( 2369): uid=10040(com.alightcreative.motion) FirebaseInstanc identical 2 lines
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.rPC(Unknown Source:133)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.Z0(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invokeSuspend(Unknown Source:154)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invoke(Unknown Source:8)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invoke(Unknown Source:4)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.vy(Unknown Source:6)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.uM(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$uZ5$xfY.invokeSuspend(Unknown Source:61)
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 1, <32: 4, <64: 6, <128: 4, <256: 4, <512: 3, <1024: 2, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$soy.invokeSuspend(Unknown Source:48)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.rPC(Unknown Source:133)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.z8(Unknown Source:5)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$q.invokeSuspend(Unknown Source:32)
+AMP-THREADS: 27 RenderThread(3012)|17 visualEffectsLo(2618)|16 creative.motion(2369)|8 arch_disk_io_3(2567)|5 arch_disk_io_1(2562)|
+AMP-SHIELD: cpu +35s/30s - system breather 8s
+AMP-AMWATCH: t=540s pid=2369 threads=113 main=sleeping cpu=+35s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.rPC(Unknown Source:133)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.Z0(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invokeSuspend(Unknown Source:154)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invoke(Unknown Source:8)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$s.invoke(Unknown Source:4)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.vy(Unknown Source:6)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A.uM(Unknown Source:0)
+AMP-LOG-LIVE: W/BillingClient( 2369): 	at com.alightcreative.account.A$uZ5$xfY.invokeSuspend(Unknown Source:61)
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 1, <32: 6, <64: 7, <128: 7, <256: 6, <512: 3, <1024: 3, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-LOG-LIVE: D/SharedPreferencesImpl( 2369): Time required to fsync /data/user/0/com.alightcreative.motion/shared_prefs/FirebaseHeartBeatW0RFRkFVTFRd+MTo0MTQzNzAzMjgxMjQ6YW5kcm9pZDpmMTM5NDEzMWM4Yjg0ZGUz.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 1, <32: 6, <64: 7, <128: 7, <256: 6, <512: 3, <1024: 4, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+AMP-SHIELD: cpu +41s/30s - system breather 8s
+AMP-AMWATCH: t=570s pid=2369 threads=110 main=running cpu=+41s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-DUMP: up-t=857 pid=2369 threads=110
+AMP-SHIELD: cpu +25s/30s - system breather 8s
+AMP-AMWATCH: t=600s pid=2369 threads=110 main=running cpu=+25s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +26s/30s - system breather 8s
+AMP-AMWATCH: t=630s pid=2369 threads=108 main=running cpu=+26s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-THREADS: 34 visualEffectsLo(2618)|10 creative.motion(2369)|7 pool-26-thread-(3062)|5 RenderThread(3114)|5 RenderThread(3113)|
+AMP-SHIELD: cpu +24s/30s - system breather 8s
+AMP-AMWATCH: t=660s pid=2369 threads=108 main=running cpu=+24s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +27s/30s - system breather 8s
+AMP-AMWATCH: t=690s pid=2369 threads=108 main=running cpu=+27s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-DUMP: up-t=1010 pid=2369 threads=106
+AMP-SHIELD: cpu +25s/30s - system breather 8s
+AMP-AMWATCH: t=720s pid=2369 threads=105 main=running cpu=+25s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=750s pid=2369 threads=106 main=uninterruptible-io cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-THREADS: 25 creative.motion(2369)|22 visualEffectsLo(2618)|7 RenderThread(3114)|7 RenderThread(3012)|6 RenderThread(3113)|
+AMP-SHIELD: cpu +25s/30s - system breather 8s
+AMP-AMWATCH: t=780s pid=2369 threads=107 main=running cpu=+25s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +24s/30s - system breather 8s
+AMP-AMWATCH: t=810s pid=2369 threads=105 main=running cpu=+24s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-DUMP: up-t=1187 pid=2369 threads=105
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=840s pid=2369 threads=105 main=sleeping cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=870s pid=2369 threads=106 main=running cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-THREADS: 25 creative.motion(2369)|23 visualEffectsLo(2618)|7 RenderThread(3114)|7 RenderThread(3113)|7 RenderThread(3012)|
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=900s pid=2369 threads=105 main=running cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-DUMP: up-t=1333 pid=2369 threads=107
+AMP-SHIELD: cpu +26s/30s - system breather 8s
+AMP-AMWATCH: t=930s pid=2369 threads=107 main=sleeping cpu=+26s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=960s pid=2369 threads=106 main=uninterruptible-io cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +22s/30s - system breather 8s
+AMP-AMWATCH: t=990s pid=2369 threads=107 main=running cpu=+22s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-DUMP: up-t=1464 pid=2369 threads=107
+AMP-THREADS: 22 creative.motion(2369)|21 visualEffectsLo(2618)|9 RenderThread(3012)|7 RenderThread(3114)|7 RenderThread(3113)|
+AMP-SHIELD: cpu +23s/30s - system breather 8s
+AMP-AMWATCH: t=1020s pid=2369 threads=107 main=running cpu=+23s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +24s/30s - system breather 8s
+AMP-AMWATCH: t=1050s pid=2369 threads=105 main=running cpu=+24s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)
+AMP-SHIELD: cpu +21s/30s - system breather 8s
+AMP-AMWATCH: t=1080s pid=2369 threads=105 main=running cpu=+21s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)

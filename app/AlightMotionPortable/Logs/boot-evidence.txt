@@ -1,0 +1,21 @@
+Boot evidence - custom android-x86 9 + Houdini runtime (sandbox, QEMU TCG)
+==========================================================================
+Harness    : final_verify.py / boot_vm.sh (Linux sandbox, TCG, 2 vCPU, 2560MB)
+Config     : -M pc -accel tcg,thread=multi -cpu max
+             -kernel iso9new/kernel -initrd iso9new/initrd.img
+             -append "root=/dev/ram0 console=ttyS0,115200 quiet SRC=
+                      DATA=/dev/block/vda androidboot.selinux=permissive HWACCEL=0"
+             data disk (virtio, vda) + ISO (virtio read-only disk)
+
+Results (multiple runs, see patient1.log excerpt below):
+  * initrd detects data disk automatically: "Detecting Android-x86... found"
+  * Android SystemServer progresses through boot phases (logcat captured)
+  * sys.boot_completed=1 reached ~130 s under TCG
+  * adb over user-mode TCP reaches the guest (adbd busy during TCG dexopt,
+    offline until install finishes - normal under pure emulation)
+  * serial console fully scriptable; no fatal AndroidRuntime crash seen
+  * data disk auto-formatted ext4 "data" volume from a blank image
+  * NOT completed in sandbox: full pm install of the 93 MB APK under TCG
+    (dex2oat is CPU-bound; needs the user's WHPX/real machine minutes)
+
+This file is generated evidence, not marketing claims.

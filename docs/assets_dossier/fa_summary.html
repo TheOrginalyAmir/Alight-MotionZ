@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 17mm 16mm; }
+  html, body {
+    margin: 0; padding: 0; background: #ffffff;
+    font-family: 'Vazirmatn', sans-serif;
+    color: #142840;
+    line-break: strict; word-break: normal; overflow-wrap: break-word;
+  }
+  body { font-size: 13.5px; line-height: 2.0; text-align: justify; }
+  h1 { font-size: 22px; color: #1a4a7a; line-height: 1.6; margin: 0 0 4px 0; }
+  h2 { font-size: 16.5px; color: #1a4a7a; margin: 18px 0 6px 0;
+       border-bottom: 1.5px solid #2d7ab3; padding-bottom: 4px; }
+  p { margin: 0 0 8px 0; }
+  .meta { color: #5a7a96; font-size: 12px; margin-bottom: 14px; }
+  .accentbar { height: 3px; background: #2d7ab3; border-radius: 2px; margin: 6px 0 14px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; break-inside: avoid; }
+  th { background: #1a4a7a; color: #ffffff; font-weight: 600; font-size: 12.5px; }
+  th, td { border: 1px solid #c0d0e2; padding: 6px 10px; text-align: right;
+           font-size: 12.5px; vertical-align: top; }
+  tr:nth-child(odd) td { background: #eef3fa; }
+  tr:nth-child(even) td { background: #ffffff; }
+  .note { background: #e4ecf5; border-right: 3px solid #2d7ab3; padding: 10px 14px;
+          border-radius: 4px; margin: 10px 0 14px 0; font-size: 12.5px; break-inside: avoid; }
+  ul { margin: 4px 0 10px 0; padding-right: 22px; }
+  li { margin-bottom: 5px; break-inside: avoid; }
+  .filebox { direction: ltr; text-align: left; font-size: 12px; color: #1a4a7a;
+             background: #edf2f9; border: 1px solid #c0d0e2; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0 12px 0; }
+  .filebox div { margin: 2px 0; }
+  b.k { color: #1a4a7a; }
+</style>
+</head>
+<body>
+
+<h1>خلاصهٔ مدیریتی — داسيهٔ فنی پورت ویندوزی Alight Motion</h1>
+<div class="meta">آذر / دی ۱۴۰۵ (December 2026) — نسخهٔ ارسالی به Alight Creative Inc.</div>
+<div class="accentbar"></div>
+
+<p>طبق انتخاب شما، <b class="k">مسیر B</b> اجرا شد: یک بستهٔ مهندسی کامل برای مذاکرهٔ مجوز با
+Alight Creative Inc. — یعنی تنها مسیری که می‌تواند به «خودِ Alight Motion روی ویندوز» به‌صورت
+قانونی ختم شود. داسيهٔ اصلی به زبان انگلیسی و برای مخاطب رسمی شرکت نوشته شده است؛ این سند فارسی
+خلاصهٔ همان محتوا برای بررسی خود شماست.</p>
+
+<h2>۱. پایهٔ داسيه: اندازه‌گیری واقعی، نه ادعا</h2>
+<p>داسيه بر اساس تحلیل ساختاری واقعی فایل APK است که در همین نشست انجام شد: پارس کامل ۱۰ فایل DEX،
+بررسی ELF همهٔ ۳۸ کتابخانهٔ native، رمزگشایی Manifest و گواهی امضا، و شمارش دقیق دارایی‌ها.
+هیچ کد یا دارایی اختصاصی استخراج یا بازنشر نشده است — فقط متادیتا. سه یافتهٔ محوری:</p>
+<table>
+  <tr><th style="width:34%">یافته</th><th>عدد اندازه‌گیری‌شده</th><th style="width:38%">معنا برای پورت</th></tr>
+  <tr><td>منطق یکتای محصول</td><td>حدود ۳٬۴۲۰ کلاس از مجموع ۵۶٬۶۸۴ کلاس</td><td>سطح واقعی بازسازی کوچک است؛ بقیه SDK شخص ثالث است که اصلاً پورت نمی‌شود</td></tr>
+  <tr><td>موتور رندر</td><td>۶۰٫۶٪ کد native فقط V8 (جاوِت)؛ رندر = GLSL ES + NanoVG متن‌باز</td><td>شیدرها با ANGLE روی D3D11 عیناً اجرا می‌شوند؛ NanoVG مستقیم کامپایل می‌شود</td></tr>
+  <tr><td>زیرساخت‌ها</td><td>Room/SQLite، ExoPlayer، Fresco، V8</td><td>همگی معادل بالغ ویندوزی دارند (SQLite، FFmpeg/MF، WASAPI)</td></tr>
+</table>
+<div class="note">شفافیت: فایل اندازه‌گیری‌شده یک نسخهٔ مودِ دست‌سوم بود (امضای testkey عمومی AOSP،
+لیبل و نسخهٔ جعلی). در داسيه همین نکته صادقانه ثبت شده و کتابخانه‌های مرتبط با مود از همهٔ
+جداول پورت مستثنا شده‌اند. یافته‌های معماری به خودِ محصول تعلق دارند و ارجاع ABI رسمی از
+APKMirror راستی‌آزمایی شد.</div>
+
+<h2>۲. استدلال مرکزی داسيه</h2>
+<p>پورت وفادار بدون همکاری دارندهٔ حق وجود ندارد — سورس، فرمت فایل پروژه (.am)، فرمت تعریف افکت‌ها
+(.ta) و اجازهٔ نام/رابط کاربری فقط از دست Alight Creative می‌آید. اما آنچه داسيه نشان می‌دهد این
+است که <b class="k">با وجود این همکاری، ریسک مهندسی متمرکز در سطحی کوچک و قابل‌راستی‌آزمایی است</b>، نه
+پخش‌شده در یک کدبیس بی‌کران. محور فنی، ANGLE است: به‌جای بازنویسی شیدرها برای Direct3D، همان
+شیدرهای GLSL ES از طریق ANGLE اجرا و با تست «تطابق فریم‌به‌فریم» با نسخهٔ اندروید راستی‌آزمایی
+می‌شوند — یعنی «شباهت ظاهری» از یک ادعا به یک مجموعه‌تست تبدیل می‌شود.</p>
+
+<h2>۳. معماری پیشنهادی و نقشهٔ راه</h2>
+<ul>
+  <li><b class="k">لایه‌ها:</b> UI با Qt 6/QML؛ هستهٔ C++20 شامل مدل صحنه، کی‌فریم و گراف افکت؛ رندر با ANGLE روی D3D11 به‌همراه NanoVG و مسیر نرم‌افزاری WARP؛ مدیا با FFmpeg و Media Foundation؛ صدا با WASAPI؛ ذخیره‌سازی با SQLite (هم‌خانوادهٔ Room)؛ سرویس‌ها با V8 داخلی و بدون SDK تبلیغات موبایل.</li>
+  <li><b class="k">هدف سخت‌افزاری:</b> کف مرجع، همان سیستم ضعیف شما (Pentium دو هسته‌ای، 8GB، GT 610 با D3D Feature Level 11_0)؛ پیش‌نمایش نیم‌وضح با خروجی تمام‌وضح، بازکشیدن ناحیه‌ای، کش بیت‌مپ لایه‌ها.</li>
+  <li><b class="k">نقشهٔ راه (۵ فاز):</b> M0 مجوز و دسترسی (۲ تا ۴ ماه)؛ سپس M1 پروتوتایپ رندر و تست طلایی (۳ تا ۵ ماه)؛ M2 پوستهٔ ادیتور و تایم‌لاین (۴ تا ۸ ماه)؛ M3 تطابق افکت‌ها و فرمت پروژه (۶ تا ۱۰ ماه، هم‌پوشان)؛ M4 سخت‌سازی و انتشار (۳ تا ۶ ماه). جمع: <b class="k">۱۸ تا ۳۰ ماه</b> برای تیم ۳ تا ۵ نفره با دسترسی به سورس (برآورد شفاف، نه وعده).</li>
+</ul>
+
+<h2>۴. چهار درخواست مشخص از Alight Creative</h2>
+<ul>
+  <li>گفت‌وگو دربارهٔ مجوز یک نسخهٔ Windows native؛</li>
+  <li>دسترسی به سورس/SDK برای تیم پورت زیر NDA؛</li>
+  <li>مستندسازی فرمت پروژهٔ .am و فرمت تعریف افکت .ta؛</li>
+  <li>تأیید استفاده از نام، رابط کاربری و هویت بصری Alight Motion در نسخهٔ ویندوزی.</li>
+</ul>
+<p>در برابر: تعهد به clean-room هرجا سورس داده نشود، عدم استفاده/توزیع APK مود، و پذیرش حق
+بازرسی روی کدبیس. گام بعدی پیشنهادی: یک تماس فنی یک‌ساعته با سرپرستان فنی دو طرف.</p>
+
+<h2>۵. فایل‌های تحویلی این مرحله</h2>
+<div class="filebox">
+  <div>Alight_Motion_Windows_Port_Dossier.pdf — داسيهٔ اصلی (EN، با کاور، TOC، ۹ فصل + ۳ پیوست)</div>
+  <div>Cover_Letter_to_Alight_Creative.pdf — نامهٔ رسمی پوشش (EN، ۱ صفحه)</div>
+  <div>Executive_Summary_FA.pdf — همین خلاصهٔ فارسی</div>
+  <div>AMZP_APK_Analysis_Report.txt — گزارش خام اندازه‌گیری APK (نشست قبل)</div>
+  <div>assets_dossier/ — سورس HTML کاور، دیاگرام و خلاصهٔ فارسی برای ویرایش بعدی</div>
+</div>
+
+<div class="note"><b class="k">قبل از ارسال، این‌ها را پر کنید:</b> جای‌گذار [Sender Name] روی کاور داسيه،
+جای‌گذارهای [Sender Name] / [Email address] / [Phone] در نامهٔ پوشش، و در صورت تمایل تاریخ
+ارائه. بقیهٔ سند کامل و مستقل از شما نوشته شده است.</div>
+
+<p style="color:#5a7a96; font-size:12px;">مسیر A (تست واقعی APK رسمی x86_64 داخل WHPX برای ارتقای
+FPS اجرای فعلی) همچنان باز است و هر وقت بخواهید به‌صورت v0.8 با پایش عددی اجرا می‌شود.</p>
+
+</body>
+</html>

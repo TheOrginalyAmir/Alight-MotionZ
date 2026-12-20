@@ -1,0 +1,82 @@
+Alight Motion Portable - Launcher v0.6.1 (hotfix)
+=================================================
+
+خلاصه (فارسی):
+---------------
+کرش موقع اجرا (splash) پیدا و رفع شد. مشکل داخل کد انیمیشن خود لانچر بود،
+نه داخل QEMU یا اندروید. با این نسخه اسپلش، انیمیشن‌ها و رابط اصلی باید
+اولین بار واقعا اجرا شوند. فقط فایل exe را جایگزین کن.
+
+ROOT CAUSE OF THE CRASH YOU REPORTED
+------------------------------------
+Your log:   CRASH code=0xc0000005 addr=00007FF9B61A4352 checkpoint=splash
+
+- 0xC0000005 = access violation, and the address is inside a Windows
+  system DLL, not inside our code.
+- checkpoint=splash -> it happened while the splash was animating.
+- In the splash path the only Win32 call that receives a pointer is
+  ExtCreatePen(). It was called like this:
+
+      ExtCreatePen(PS_GEOMETRIC | PS_SOLID | PS_ENDCAP_ROUND |
+                   PS_JOIN_ROUND, width, NULL, 0, NULL);
+                                              ^^^^ NULL
+
+  A PS_GEOMETRIC pen REQUIRES a valid LOGBRUSH structure (it is where
+  the pen color comes from). gdi32.dll dereferences that pointer with
+  no NULL check -> instant access violation the first time the brand
+  swirl animation started drawing (~150 ms after the splash appeared).
+  That is exactly why the app died before the launcher ever showed.
+- The very same ExtCreatePen call also ran inside the animated spinner
+  on the Launch button -> fixing it removes that crash class too.
+- Fix: a new GeomPen() helper builds a proper LOGBRUSH (BS_SOLID +
+  color) and all three call sites (spiral glow pass, spiral core pass,
+  ArcSeg for the tail arc / spinner) use it. As a bonus the swirl and
+  the spinner now actually draw in the intended colors.
+
+IMPROVEMENTS IN THE SAME BUILD
+------------------------------
+1) Crash log upgrade
+   - Logs\crash.log now resolves WHICH module the crash address is in:
+     [pid 1234] CRASH code=0xc0000005 addr=0x... gdi32.dll+0x4352
+                checkpoint=splash
+   - If you ever see another crash, paste that one line and the module
+     + offset pinpoints the culprit immediately.
+
+2) Verified clean
+   - Compiled with llvm-mingw clang 19, -Wall -Wextra: no new warnings.
+   - Icon resource still embedded (.rsrc section present, 256..16 px).
+
+WHAT TO REPLACE (incremental, nothing else changed)
+---------------------------------------------------
+AlightMotionPortable.exe  -> portable root (replace the old exe)
+
+Assets\, App\fonts\, Help.html, Config, Logs are untouched by this
+hotfix - keep them as they are.
+
+QUICK TEST CHECKLIST
+--------------------
+1. Run AlightMotionPortable.exe.
+   Expected: dark splash window ~2 seconds - swirl draws itself with a
+   glow, "Alight Motion" + "Create / Edit / Inspire" slide in, a thin
+   progress line fills, everything fades out, then the launcher
+   slides in. Click or any key skips the splash.
+2. Check the taskbar/window icon (brand swirl).
+3. Press Launch: the button becomes a spinner with "Starting Android"
+   (this path used the same buggy pen call - now safe).
+4. If ANY crash happens again: open Logs\crash.log and paste the last
+   line - it now includes the exact module + offset.
+
+FILES IN THIS UPDATE
+--------------------
+AlightMotionPortable.exe        -> portable root (replace old exe)
+Source\launcher.c               -> full source (single file)
+Source\icon.rc + Source\app.ico -> the embedded icon
+Source\make_icon.py             -> regenerates app.ico (Python/PIL)
+Source\build.bat                -> builds AlightMotionPortable_v0.6.1.exe
+Source\CHANGELOG_v0.6.1.txt     -> this file
+
+BUILD
+-----
+windres icon.rc -O coff -o icon.o
+clang -std=gnu11 -O2 -municode -mwindows -static launcher.c icon.o \
+      -o AlightMotionPortable.exe -lgdi32 -lmsimg32 -luser32 -lshell32 -lpsapi

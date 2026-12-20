@@ -1,0 +1,122 @@
+=====================================================================
+گزارش تحلیل ساختاری واقعی APK (اندازه‌گیری‌شده، بدون حدس)
+فایل: AMZP_ORIDARK_27NOV.apk  |  تاریخ تحلیل: 2026-12-05
+مسیر ابزار تحلیل: /home/z/my-project/scripts/apk_analysis.py و apk_analysis2.py
+=====================================================================
+
+[1] اعداد کلی
+- حجم فایل APK:            97,113,025 بایت (97.1 MB)
+- تعداد ورودی‌های ZIP:     5127
+- حجم پس از استخراج:       206.2 MB
+
+[2] توزیع محتوا (سطح اول)
+- lib/            97.1 MB  در 38 فایل .so
+- فایل‌های روت:   62.8 MB  در 62 فایل (شامل 10 فایل dex + resources.arsc + ... )
+- assets/         31.5 MB  در 1459 فایل
+- res/            12.5 MB  در 3313 فایل
+- resources.arsc  6.44 MB
+- META-INF/       1.2 MB   در 161 فایل
+- فونت‌ها:        17 فایل ttf/otf  = 2.6 MB
+
+[3] بایت‌کد (DEX) — مجموع
+- 10 فایل classes*.dex = 46.9 MB
+- تعداد کلاس‌ها:  56,684
+- تعداد متدها:    369,937
+
+[4] تفکیک کدها بر اساس مالکیت (شمارش نام نوع یکتا از string pool هر dex)
+- Google (Firebase, GMS, protobuf, gson, ...) : 15,981
+- AndroidX (Compose, AppCompat, RecyclerView, Fragment, media3, ...) : 4,914
+- Kotlin (stdlib + reflect) : 4,352
+- Alight Creative (کد خود AM) : 3,420   <- تنها بخش یکتا و غیرقابل‌جایگزین
+- AppLovin (تبلیغات + exoplayer2 همراه) : 2,985
+- android.* (ارجاع فریمورک) : 2,908
+- java.* : 2,574
+- Fyber/Inneractive (تبلیغات) : 1,570
+- Meta/Fresco (پایپ‌لاین تصویر) : 988
+- Javet (پل V8) : 854
+- Vungle (تبلیغات) : 725
+- gRPC : 559
+- Square (okhttp/okio) : 181
+نتیجه: حدود 90 درصد جرم کدی، SDK شخص ثالث و فریمورک است؛ منطق یکتای محصول
+در ~3.4 هزار کلاسِ com.alightcreative.* است.
+
+[5] زیرپکیج‌های com.alightcreative.* (نقشه معماری واقعی)
+app 2519 | widget 271 | account 181 | monetization 108 | backup 67 |
+maineditor 51 | template 51 | importer 51 | export 24 | mediacore 24 |
+onboarding 18 | monorepo 17 | gl 13 | share 10 | room 4 | snap 3 |
+firebase 2 | giflib 2 | ext 1 | nanovg 1 | time 1 | ttfparser 1
+- وجود androidx.compose.ui (707) + foundation (311) + appcompat/recyclerview/fragment:
+  رابط کاربری ترکیبی از Jetpack Compose و View سنتی است.
+- وجود پکیج room: نگهداری پروژه‌ها در دیتابیس Room/SQLite.
+- وجود پکیج gl: لایه OpenGL ES اختصاصی.
+
+[6] کتابخانه‌های Native (ELF) — فقط دو ABI
+- arm64-v8a:    57.9 MB در 19 کتابخانه
+- armeabi-v7a:  39.3 MB در 19 کتابخانه
+- هیچ x86 یا x86_64 در این APK وجود ندارد (بررسی ELF همه 38 فایل:
+  e_machine فقط AArch64 یا ARM32).
+- بزرگ‌ترین فایل native: libjavet-v8-android.v.4.1.4.so = 35.29 MB (arm64)
+  یعنی 60 درصد کل کد native فقط موتور V8 (از طریق Javet) است، نه موتور رندر.
+- کد native خود AM به‌مراتب کوچک‌تر از تصور رایج است:
+  * libalight-nanovg.so   0.31 MB — 48 تابع JNI (پوشش NanoVG برای گرافیک برداری)
+  * libalight-giflib.so   2.64 MB — 3 تابع JNI (نوشتن فریم GIF)
+  * libnative-filters.so  0.02 MB
+- 5 کتابخانه با منشأ نامشخص (بدون export مستقیم JNI، ثبت دینامیک):
+  libx.so 7.92 MB، libsatriyaid.so 3.32 MB، libsatriyaid2.so 3.11 MB،
+  libstrxid.so 1.80 MB، libstub.so 0.68 MB
+  رشته‌های "alight"/"Satriya"/"v8" در آن‌ها هست؛ بر اساس نام، به مودمر
+  مرتبط‌اند و نمی‌توان محتوای واقعی‌شان را بدون RE عمیق تضمین کرد.
+- پوشه‌های win32-x86-64/ و win32-x86/ در روت APK فقط شامل
+  attach_hotspot_windows.dll هستند: کامپوننت کمکی کتابخانه Javet،
+  هیچ کد ویندوزیِ خود AM در APK وجود ندارد.
+
+[7] رندرینگ و مدیا (بر اساس شواهد داخل فایل)
+- شیدرها: 21 فایل .frag + 5 فایل .vert در assets
+- تعاریف افکت: 600 فایل .ta در assets/effects/ (هر کدام 1.5 تا 9 KB؛
+  فرمت مستند و عمومی نیست)
+- 1107 مسیر asset مربوط به افکت‌ها (بافت‌ها، LUT و ...)
+- پخش رسانه: ExoPlayer/media3 (androidx.media3.exoplayer: 670 نوع)
+- تصویر: Fresco/Meta + libstatic-webp + libgifimage + libnative-imagetranscoder
+- گرافیک برداری: NanoVG (متن‌باز) از طریق JNI
+- اسکریپت/وب: موتور V8 از طریق Javet؛ assets/injet/dist.zip یک وب‌اپ
+  Vite (index.html + web-composable-architecture.js + تصاویر trial)
+- صفحه مجوزهای متن‌باز خود برنامه (assets/licenses/licenseAttribution.html)
+  نام می‌برد: Javet، okhttp، Kotlin، Lottie، protobuf، gRPC
+- فایل‌های روت high_qual_coeffs.txt (8.68 MB) و mid_qual_coeffs.txt:
+  جداول ضرایب JPEG (داده فنی، نه کد)
+
+[8] Manifest و امضا
+- package: com.alightcreative.motion
+- version_name: "10.0.1.1"  |  version_code: 9999999
+  (نسخه‌های رسمی در اندازه‌گیری APKMirror 4.x/5.x هستند؛ این رشته جعلی است)
+- label اپلیکیشن: "After Motion Z+"
+- 26 مجوز، از جمله: INTERNET، BILLING، CHECK_LICENSE، AD_ID،
+  ACCESS_ADSERVICES_*، READ_MEDIA_*
+- امضا (META-INF/ANDROID.RSA):
+  Issuer/Subject = C=US, ST=California, L=Mountain View, O=Android,
+  CN=Android  — این کلید آزمایشیِ عمومیِ پروژه AOSP است (2008-02-29).
+  یعنی فایل قطعاً توسط Alight Creative امضا نشده و هر کسی می‌تواند
+  با همین کلید عمومی نسخه بسازد.
+- در AndroidManifest خطاهای decode رشته دیده شد (بخش‌هایی دستکاری‌شده).
+
+[9] مقایسه ABI با نسخه رسمی
+- نسخه‌های رسمی Alight Motion روی APKMirror در variantهای
+  "arm64-v8a + x86 + x86_64" و "arm64-v8a + x86_64" عرضه می‌شوند
+  (مثلاً نسخه 4.5.5.14620).
+- این مود فقط ARM است؛ بنابراین روی گست x86 (Android-x86 در WHPX)
+  کتابخانه‌های native از مسیر ترجمه باینری ARM→x86 اجرا می‌شوند.
+- نتیجه عملی: استفاده از APK رسمیِ x86_64 در همان محیط، بار ترجمه را
+  حذف می‌کند (اثر واقعی روی FPS باید با تست سنجیده شود).
+
+[10] وضعیت رسمی بازار (برای زمینه تصمیم)
+- Windows Subsystem for Android: پشتیبانی مایکروسافت در 2025-03-05 پایان یافت.
+- نسخه رسمی Alight Motion برای Windows وجود ندارد؛ نسخه Mac رسمی موجود است
+  (منابع بررسی: APKMirror، Filmora review، اعلان مایکروسافت).
+- منبع APK این تحلیل: انتشار عمومی مخزن شخص ثالث گیت‌هاب (مود).
+
+[11] حدود این تحلیل
+- فقط متادیتا و ساختار بررسی شد؛ هیچ کد، دارایی یا محتوای اختصاصی
+  استخراج یا بازنشر نشده است.
+- نقش دقیق 5 کتابخانه مرتبط با مود بدون RE عمیق قابل قطعیت نیست.
+- شمارش‌های فروشنده تقریبی‌اند (بر پایه نام نوع یکتا در string pool).
+=====================================================================

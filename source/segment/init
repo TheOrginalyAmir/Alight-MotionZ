@@ -1,0 +1,1133 @@
+#!/bin/busybox sh
+# =====================================================================
+# Alight Motion Portable - kiosk initrd init v3.20.0 (PF37)
+#
+# LINEAGE: v3.0.0 (PF14) skeleton -> v3.9.0 (PF23, kiosk v9) -> v3.11.0
+# (PF26, kiosk v10) -> v3.12.0 (PF28).  PF29 keeps the field-proven
+# stock flow EXACTLY and fixes the PF28 field bug "still froze at the
+# data step":
+#
+#   Guest-Serial.log 12/15 06:25: "AMP: journal-safe data mount:
+#   pre-repairing /dev/block/vdb ..." then NOTHING - the userspace
+#   e2fsck journal replay stalled the guest exactly like the PF27
+#   KERNEL journal replay did before it (even the 5 s tick died).
+#   PF29 removes the e2fsck pre-repair from the boot path entirely:
+#   scripts/9-data now mounts the data disk NOLOAD FIRST - the kernel
+#   never replays the dirty journal, the mount is instant, and there
+#   is no repair stage left that could ever go silent (see scripts/9-data).
+#
+# PF31 removes the KIOSK v10 "houdini repair" bind from the boot path
+# for good - field proof (your 12/15 21:06 boot):
+#
+#   AMP-CRASH-LIVE: java.lang.UnsatisfiedLinkError: dlopen failed:
+#   "/data/app/com.alightcreative.motion-.../lib/arm/libstrxid.so" has
+#   unexpected e_machine: 40 (EM_ARM)
+#
+#   The v10 repair bind-mounted amp/houdini.sfs (a FLAT tree of ARM
+#   libs, no nb/ subdirectory) OVER the houdini ISO's own
+#   /system/lib/arm - which contains the nb/ bionic shims the ISO's
+#   own translator resolves ARM libraries against.  With nb/ hidden,
+#   ARM lib loads fail inside houdini and fall through to the x86
+#   linker which rejects the ARM ELF with e_machine 40 = the crash.
+#   The houdini ISO's own, properly integrated bridge is the ground
+#   truth (the PF20 boot proved it: v7a install + ISO bridge = the app
+#   alive, no ULE).  PF31 leaves the ISO bridge 100% untouched.
+#
+#   The v10 build.prop bind also never landed (your log: the kiosk
+#   still read abilist=x86_64,x86,arm64-v8a,... after a "forced"
+#   bind) - PF31 writes the ABI policy into /android/default.prop (a
+#   plain writable file, no bind needed) AND keeps the build.prop
+#   bind attempt, and the kiosk logs the runtime READBACK so the
+#   next log bundle proves what actually took effect.
+#
+# PF33 targets the NEXT field symptom - "AM splash appeared, then the
+# app froze" (your 12/16 02:54 boot).  The boot itself is PROVEN now
+# (PF32 reached Android and AM started = ABI + nativebridge are right).
+# A frozen splash under houdini means the app's ARM code is either
+# TRANSLATING (slow but alive) or BLOCKED (hung).  PF32 could not tell
+# the two apart - the kiosk only said "alive" - so PF33 turns the
+# kiosk into an instrument panel:
+#
+#   AMP-AMWATCH: every 30 s, when com.alightcreative.motion runs, the
+#   kiosk reads /proc/<pid>: thread count, MAIN-THREAD state
+#   (running/sleeping/io) + kernel wchan, and the utime+stime DELTA
+#   since the previous beat.  cpu growing = the app is WORKING (the
+#   first-run ARM translation of the dex2c libs can take minutes on
+#   this CPU - the window looks frozen but it is NOT dead; the message
+#   tells the user not to close).  cpu static + main thread sleeping =
+#   BLOCKED.  After 2 blocked beats the kiosk dumps the top threads'
+#   kernel wait channels (futex = lock wait, binder = IPC, 0 = spin).
+#
+#   AMP-ANR: on am_anr the kiosk dumps the app's section of the newest
+#   /data/anr trace (the exact Java/native frames the main thread is
+#   stuck in) - rate-limited to one dump per 120 s, each line prefixed
+#   AMP-ANR-S: so the serial log carries the smoking gun home.
+#
+#   The launch loop NEVER restarts a live app - a frozen-but-working
+#   translation is never destroyed by a relaunch (a houdini restart
+#   would throw the translation away and start over).
+#
+# (1) THE BLACK SCREEN (your 12/16 01:17 boot, Guest-Serial.log):
+#
+#   AMP-CRASH-LIVE: ... app_process64 ... Abort message:
+#   'app_process: Unable to determine ABI list from property
+#   ro.product.cpu.abilist64.'   (63 SIGABRTs, 01:17:57-01:23:03)
+#
+#   The PF31 append wrote "ro.product.cpu.abilist64=" (an EMPTY
+#   value) into /android/default.prop.  app_process64 reads that
+#   property at startup and aborts when it is empty -> init
+#   restarted zygote every 10 s -> every start aborted again ->
+#   sys.boot_completed NEVER arrived = your black screen for 10
+#   minutes.  THE BOOT ITSELF was dead; not QEMU, not WHPX.
+#
+#   FIX: the ABI policy is restored to PF20's EXACT FIELD-PROVEN
+#   values (the boot that had the app ALIVE with zero crashes):
+#     ro.product.cpu.abilist=x86_64,x86,armeabi-v7a,armeabi
+#     ro.product.cpu.abilist32=x86,armeabi-v7a,armeabi
+#     ro.product.cpu.abilist64=x86_64        <- NEVER EMPTY
+#   abilist64 stays non-empty (zygote64 boots), arm64-v8a is dropped
+#   (no 64-bit ARM translator exists, so installs must never pick
+#   it) and x86/x86_64 stay first (native apps stay native).
+#   PF20 applied these via a build.prop sed+bind; PF32 applies the
+#   SAME values via a default.prop APPEND - ro. props are FIRST-WINS
+#   during init property loading (PF20 header), the ISO ramdisk's
+#   default.prop defines NO abilist keys (verified), so the append
+#   WINS over the later system build.prop lines (the PF31 field
+#   readback proved default.prop appends take effect).  A fresh
+#   install can no longer pick arm64, and the kiosk STILL does the
+#   explicit 'pm install --abi armeabi-v7a' on top.
+#
+# (2) THE e_machine 40 CRASH (your 12/15 21:06 boot + this sandbox's
+#     own PF32 test boot):
+#
+#   UnsatisfiedLinkError: dlopen failed: "/data/app/.../lib/arm/
+#   libstrxid.so" has unexpected e_machine: 40 (EM_ARM)
+#
+#   The ISO's init.android_x86_64.rc arms the houdini enabler as a
+#   DISABLED service:  'service nativebridge /system/bin/
+#   enable_nativebridge' starts ONLY on  property:
+#   persist.sys.nativebridge=1.  PF20 set that key ("persist. key -
+#   appending works for it"); PF29/PF30/PF31 dropped it - so the
+#   enabler NEVER ran, /system/lib/libhoudini.so stayed the 0-BYTE
+#   placeholder it ships as, and libnb.so had no translator to load
+#   = ARM libs hit the x86 linker = e_machine 40.  The PF31
+#   "houdini repair hid the nb shims" theory was INCOMPLETE: the
+#   PF32 test boot reproduced e_machine 40 with the ISO 100%
+#   untouched, because the GATE was still closed.
+#
+#   FIX (PF32, kept): persist.sys.nativebridge=1 is appended (PF20-proven)
+#   so the ISO's own enabler runs.  PLUS a guarded safety net for
+#   ISO builds that ship the translator as a 0-byte placeholder and
+#   carry NO houdini sfs of their own (verified in this sandbox:
+#   /system/lib/libhoudini.so = 0 bytes, no /system/etc/houdini*.sfs
+#   - the enabler would then try to DOWNLOAD houdini.sfs and loop
+#   forever offline): ONLY in that exact broken case, the real
+#   translator carried by THIS initrd (amp/houdini.sfs ->
+#   libhoudini.so) is bind-mounted ONTO /system/lib/libhoudini.so.
+#   The ISO's own /system/lib/arm tree with its nb/ bionic shims is
+#   NEVER covered - the PF31-documented failure mode of the v10
+#   repair is structurally impossible now.  A healthy ISO (real
+#   translator or its own houdini sfs) skips the safety net
+#   entirely.
+#
+# Everything else mirrors the proven lineage:
+#   - Every applet is invoked as $BB <applet> (immune to symlink state),
+#     and /proc /sys are mounted BEFORE anything else.
+#   - Corrected boot-media glob + sr* cdroms (the repacked ISO's stock
+#     glob is corrupted).
+#   - Stock android-x86 9.0 flow: tmpfs /android, check_root scan,
+#     ramdisk.img extraction, system.sfs -> system.img loop mounts,
+#     /src /system symlinks, scripts sourcing, mount_data via
+#     scripts/9-data (journal-safe now), then switch_root /android /init.
+#   - ABI policy (v7a, PF20): ro.product.cpu.abilist* forced to
+#     armeabi-v7a - the houdini ISO only ships the 32-bit ARM translator.
+#   - Kiosk v10 houdini repair (PF24/26): bind a KNOWN-GOOD houdini.sfs
+#     carried by the initrd over the system tree, arm dirs + bridge props.
+#   - Kiosk v10 (PF21/23): 30 s alive heartbeat, live crash watcher
+#     (AMP-CRASH-LIVE / AMP-EVT-LIVE on console), first-crash capture,
+#     timeout-bounded monkey launch.
+#   - Panic-proof handoff (gated switch_root, chroot fallbacks with
+#     bind-mounted pseudo fs, PID1 never exits).
+# =====================================================================
+
+PATH=/sbin:/bin:/system/bin:/system/xbin; export PATH
+BB=/bin/busybox
+
+TICKN=0
+TICKPID=""
+
+tick() {
+    TICKN=$((TICKN+1))
+    echo "AMP: tick #$TICKN up=$($BB cut -d. -f1 /proc/uptime 2>/dev/null)s"
+}
+
+amp() { echo "AMP: $*"; }
+
+# ---------- early boot: pseudo filesystems BEFORE anything else ----------
+$BB mkdir -p /proc /sys /dev /tmp
+$BB mount -t proc proc /proc 2>/dev/null
+$BB mount -t sysfs sys /sys 2>/dev/null
+# install all applets as symlinks (busybox needs /proc/self/exe, so this
+# only works AFTER /proc is mounted - the v2.9.1 ordering bug)
+$BB --install -s 2>/dev/null
+[ -e /bin/sh ] || $BB ln -s busybox /bin/sh 2>/dev/null
+[ -e /sbin/mdev ] || $BB ln -s ../bin/busybox /sbin/mdev 2>/dev/null
+
+echo 0 > /proc/sys/kernel/panic_on_oops 2>/dev/null
+echo 0 > /proc/sys/kernel/panic_on_warn 2>/dev/null
+
+amp "initrd init v3.21.0 (PF39) running - stock flow, PF20 ABI trio (abilist64 never empty) + nativebridge gate + GRALLOC-DRM COLOR FIX, kiosk v16 (FAST-FAIL net + AMZ-VERIFY :80 self-feed + SPLASH-STALL watch + LOG-LIVE + AMWATCH + ANR trace dump), APK seed restored (a fresh/missing data disk now self-installs Alight Motion)"
+amp "data mount (PF29): journal-kill - the journal is removed, NOTHING can ever replay at boot, zero silent stages"
+tick
+
+# device nodes (stock flow: hotplug + mdev -s)
+mkdir -p /dev/block 2>/dev/null
+echo /sbin/mdev > /proc/sys/kernel/hotplug 2>/dev/null
+$BB mdev -s 2>/dev/null
+
+# 5 s heartbeat for the WHOLE initrd stage (PF14 proven; the PF27 freeze
+# killed even this ticker, which is exactly how we know the CPU stalled)
+( while :; do $BB sleep 5; tick; done ) &
+TICKPID=$!
+
+# ---------------- boot media detection (stock flow) ----------------
+error()
+{
+        echo "$*"
+        return 1
+}
+
+try_mount()
+{
+        RW=$1; shift
+        if [ "${ROOT#*:/}" != "$ROOT" ]; then
+                $BB mount -o $RW,noatime,nolock "$@"
+                return $?
+        fi
+        case $($BB blkid $1) in
+                *TYPE=*ntfs*)
+                        $BB mount.ntfs-3g -o rw,force "$@" 2>/dev/null
+                        ;;
+                *TYPE=*)
+                        $BB mount -o $RW,noatime "$@"
+                        ;;
+                *)
+                        return 1
+                        ;;
+        esac
+}
+
+remount_rw()
+{
+        $BB mount -o remount,rw foo /mnt 2>/dev/null
+}
+
+check_root()
+{
+        if [ "`$BB dirname $1`" = "/dev" ]; then
+                [ -e $1 ] || return 1
+                blk=`$BB basename $1`
+                [ ! -e /dev/block/$blk ] && $BB ln $1 /dev/block 2>/dev/null
+                dev=/dev/block/$blk
+        else
+                dev=$1
+        fi
+        try_mount ro $dev /mnt || return 1
+        if [ -n "$iso" -a -e /mnt/$iso ]; then
+                $BB mount --move /mnt /iso 2>/dev/null
+                $BB mkdir -p /mnt/iso
+                $BB mount -o loop /iso/$iso /mnt/iso 2>/dev/null
+        fi
+        if [ -e /mnt/$SRC/$RAMDISK ]; then
+                $BB zcat /mnt/$SRC/$RAMDISK | $BB cpio -id > /dev/null 2>/dev/null
+        elif [ -b /dev/$RAMDISK ]; then
+                $BB zcat /dev/$RAMDISK | $BB cpio -id > /dev/null 2>/dev/null
+        else
+                return 1
+        fi
+        if [ -e /mnt/$SRC/system.sfs ]; then
+                $BB mount -o loop,noatime /mnt/$SRC/system.sfs system
+                if [ -e system/system.img ]; then
+                        $BB mount --move system /sfs
+                        $BB mount -o loop,noatime /sfs/system.img system
+                fi
+        elif [ -e /mnt/$SRC/system.img ]; then
+                remount_rw
+                $BB mount -o loop,noatime /mnt/$SRC/system.img system
+        elif [ -s /mnt/$SRC/system/build.prop ]; then
+                remount_rw
+                $BB mount --bind /mnt/$SRC/system system
+        elif [ -z "$SRC" -a -s /mnt/build.prop ]; then
+                $BB mount --bind /mnt system
+        else
+                $BB rm -rf system sfs 2>/dev/null
+                return 1
+        fi
+        mkdir -p mnt
+        echo " found at $1"
+        return 0
+}
+
+echo -n "Detecting Android-x86..."
+[ -z "$SRC" -a -n "$BOOT_IMAGE" ] && SRC=`$BB dirname $BOOT_IMAGE`
+[ -z "$RAMDISK" ] && RAMDISK=ramdisk.img || RAMDISK=${RAMDISK##/dev/}
+
+for c in $($BB cat /proc/cmdline); do
+        case $c in
+                iso-scan/filename=*)
+                        SRC=iso
+                        eval `$BB echo $c | $BB cut -b1-3,18-`
+                        ;;
+                *)
+                        ;;
+        esac
+done
+
+amp "detect: SRC='$SRC' RAMDISK='$RAMDISK' DATA='$DATA'"
+
+$BB mount -t tmpfs tmpfs /android
+cd /android
+
+# PF14 FIX: the stock init inside the repacked ISO carries a corrupted
+# glob (/dev/mnsv][dmrv]...) that matches no device. Use the corrected
+# pattern and add cdrom devices.
+while :; do
+        for device in ${ROOT:-/dev/[hmnsv][dmrv][0-9a-z]* /dev/sr[0-9]*}; do
+                check_root $device && break 2
+                $BB mountpoint -q /mnt 2>/dev/null && $BB umount /mnt 2>/dev/null
+        done
+        $BB sleep 1
+        echo -n .
+done
+
+$BB ln -s mnt/$SRC /src
+$BB ln -s android/system /
+$BB ln -s ../system/lib/firmware ../system/lib/modules /lib
+
+if [ -n "$INSTALL" ]; then
+        $BB zcat /src/install.img | ( cd /; $BB cpio -iud > /dev/null 2>/dev/null )
+fi
+
+# load scripts (0-auto-detect, 1-install, 2-mount, 3-tslib, 4-dpi and our
+# 9-data which is sourced last and wins)
+for s in $($BB ls /scripts/* /src/scripts/* 2>/dev/null); do
+        test -e "$s" && . $s
+done
+
+[ "$AUTO" != "1" ] && detect_hardware >/dev/null 2>&1 && FOUND=1
+
+[ -n "$INSTALL" ] && do_install
+
+load_modules 2>/dev/null
+mount_data
+mount_sdcard 2>/dev/null
+setup_tslib 2>/dev/null
+setup_dpi 2>/dev/null
+post_detect >/dev/null 2>&1
+
+[ "$SETUPWIZARD" = "0" ] && echo "ro.setupwizard.mode=DISABLED" >> default.prop
+
+# ---------------- data disk status ----------------
+if [ -f /tmp/.amp-data-disk ]; then
+        amp "/data mounted (persistent data disk ready)"
+        amp "data disk ready"
+elif mountpoint -q data 2>/dev/null; then
+        amp "/data is tmpfs (RAM only - the data disk failed)"
+        amp "data disk NOT ready (RAM fallback)"
+else
+        amp "/data mount FAILED - no /data (check the data disk)"
+fi
+
+# ---------------- APK seed onto the data disk (PF34) ----------------
+# The initrd ALWAYS carries amp/AM.apk again (the PF33 'light boot'
+# removal meant a vanished/missing data disk booted with NO Alight
+# Motion anywhere = 'AM never launched').  The copy is GUARDED now: a
+# 97 MB write to the data disk happens ONLY when the seed is missing
+# or its size differs (first boot on a fresh disk, or an APK update)
+# - NOT on every boot.
+if [ -f /amp/AM.apk ]; then
+        mkdir -p data/amp
+        SEEDSIZE=`$BB wc -c < data/amp/AlightMotion.apk 2>/dev/null`
+        APKSZ=`$BB wc -c < /amp/AM.apk 2>/dev/null`
+        if [ ! -f data/amp/AlightMotion.apk ] || [ "$SEEDSIZE" != "$APKSZ" ]; then
+                $BB cp /amp/AM.apk data/amp/AlightMotion.apk 2>/dev/null
+                if [ -f data/amp/AlightMotion.apk ]; then
+                        amp "APK seeded onto the data disk (self-install armed - fresh or missing seed)"
+                        amp "APK seed copied to data disk"
+                else
+                        amp "APK seed copy FAILED (continuing)"
+                fi
+        else
+                amp "APK seed already on the data disk (${APKSZ} bytes - no re-copy)"
+        fi
+else
+        amp "no /amp/AM.apk in initrd - data-disk seed is used"
+fi
+
+# ---------------- ttm.ko (fork-panic fix, proven v0.4.2) ----------------
+TTMOK=0
+if [ -f /amp/ttm.ko ] && [ -d /android/system/lib/modules ]; then
+        ver=`$BB ls /android/system/lib/modules 2>/dev/null | $BB head -n 1`
+        sysmod=/android/system/lib/modules/$ver
+        if [ -n "$ver" ] && [ -f "$sysmod/kernel/drivers/gpu/drm/drm.ko" ]; then
+                $BB insmod "$sysmod/kernel/drivers/gpu/drm/drm.ko" 2>/dev/null
+                if $BB insmod /amp/ttm.ko 2>/dev/null; then
+                        amp "patched ttm.ko preloaded (fork-panic fix active)"
+                        TTMOK=1
+                else
+                        amp "patched ttm.ko preload FAILED (stock ttm will load)"
+                fi
+        fi
+fi
+[ "$TTMOK" = "0" ] && amp "ttm preload skipped (module tree or /amp/ttm.ko missing)"
+
+# =====================================================================
+# ABI policy (PF32): PF20's EXACT field-proven values via a
+# default.prop APPEND - and abilist64 is NEVER empty.
+# =====================================================================
+# WHY default.prop APPEND (not build.prop): ro. props are FIRST-WINS
+# during init property loading (PF20 header); the ISO ramdisk's
+# default.prop defines NO abilist keys (verified), so values appended
+# HERE are the FIRST definition and beat the later system build.prop
+# lines.  The PF31 field readback proved default.prop appends take
+# effect (that is exactly how its EMPTY abilist64 killed zygote64) -
+# the same mechanism with the CORRECT values is the fix.
+#
+# THE VALUES = PF20's field-proven trio (the boot with the app ALIVE,
+# zero crashes): x86/x86_64 first (native apps stay native),
+# armeabi-v7a for the app (the ISO only ships the 32-bit ARM
+# translator), arm64-v8a GONE (nothing can pick it), abilist64
+# = x86_64 (NEVER empty -> zygote64 boots).  The kiosk's explicit
+# 'pm install --abi armeabi-v7a' stays on top of this.
+#
+# The v10 "houdini repair" (binding amp/houdini.sfs's arm tree over
+# /system/lib/arm) stays REMOVED for good - the ISO's own arm tree
+# with its nb/ bionic shims is never covered.
+
+if [ -f /android/default.prop ]; then
+        {
+                echo ""
+                echo "# AMP ABI policy (PF32) - PF20 field-proven values, abilist64 NEVER empty"
+                echo "ro.product.cpu.abilist=x86_64,x86,armeabi-v7a,armeabi"
+                echo "ro.product.cpu.abilist32=x86,armeabi-v7a,armeabi"
+                echo "ro.product.cpu.abilist64=x86_64"
+                echo "persist.sys.nativebridge=1"
+        } >> /android/default.prop
+        amp "PF32: ABI policy appended to default.prop (PF20 field-proven values; abilist64=x86_64 NON-EMPTY - the PF31 empty-write is impossible now)"
+        amp "PF32: nativebridge gate open (persist.sys.nativebridge=1 - the ISO enabler starts on boot)"
+
+        # COLOR FIX (PF39): the bochs drm scanout renders R/B swapped (the
+        # lemon-yellow tint every screenshot shows).  ueventd reads
+        # /system/etc/modules.blacklist - bind-mount our version (the
+        # squashfs is RO) with bochs_drm added, so the classic VESA fb
+        # path (uvesafb) is used instead.  Sandbox-proven: with the VESA
+        # path the mod's mint #00FFA8 renders EXACTLY (zero lemon pixels).
+        if [ -e /android/system/etc/modules.blacklist ]; then
+                {
+                        $BB cat /android/system/etc/modules.blacklist 2>/dev/null
+                        echo "bochs_drm"
+                        echo "blacklist bochs_drm"
+                } > /android/.amp-blacklist 2>/dev/null
+                if $BB mount -o bind /android/.amp-blacklist /android/system/etc/modules.blacklist 2>/dev/null; then
+                        amp "PF39: bochs_drm blacklisted (modules.blacklist bind-mounted) - VESA fb path armed = COLOR FIX"
+                else
+                        amp "PF39: modules.blacklist bind-mount failed - the lemon tint stays (harmless)"
+                fi
+        else
+                amp "PF39: /android/system/etc/modules.blacklist not found - color fix skipped"
+        fi
+
+        # COLOR FIX (PF39 v2, the real loader): bochs_drm loads through
+        # /sbin/modprobe (= a symlink to the init multiplexer) called by
+        # kmod - ueventd's blacklist does not cover that path.  The android
+        # rootfs (/android) is a writable tmpfs at this point, so the
+        # symlink becomes a shim that swallows bochs_drm and passes every
+        # other module through to the original multiplexer (argv0 kept).
+        if [ -e /android/sbin/modprobe ] && [ ! -e /android/sbin/modprobe.amp ]; then
+                mv /android/sbin/modprobe /android/sbin/modprobe.amp 2>/dev/null
+                printf '#!/system/bin/sh\nfor a in "$@"; do\n    case "$a" in *bochs_drm*) exit 0 ;; esac\ndone\nexec -a modprobe /sbin/modprobe.amp "$@"\n' > /android/sbin/modprobe 2>/dev/null
+                chmod 755 /android/sbin/modprobe 2>/dev/null
+                amp "PF39: /sbin/modprobe shim installed - bochs_drm can never load (COLOR FIX v2)"
+        fi
+else
+        amp "PF32: /android/default.prop missing - ABI append skipped (kiosk --abi install still enforced)"
+fi
+# (the ABI values are FROZEN here - PF33 keeps PF32's proven boot path
+# byte-identical; only the kiosk gains the AMWATCH/ANR evidence kit)
+
+# ---------------- houdini safety net (PF32) ----------------
+# The ISO's own arm tree is left 100% intact - but a houdini ISO can
+# ship /system/lib/libhoudini.so as a 0-BYTE PLACEHOLDER with NO
+# houdini sfs of its own: enable_nativebridge then waits forever for
+# a download that never comes (offline VM), the bridge stays dead and
+# ARM libs die with e_machine 40.  AND: a mixed shim tree is fatal -
+# the sandbox proved it (translator of package X + partially foreign
+# nb shims = deterministic SIGSEGV inside libhoudini.so).
+#
+# ONLY when the enabler has NO source of its own (no /system/etc
+# houdini sfs, no /data copies) AND the translator is the placeholder,
+# THIS initrd supplies the COMPLETE, INTERNALLY-CONSISTENT pair the
+# same way enable_nativebridge branch 2 does: houdini.sfs (one
+# package: arm libs + ITS OWN nb/ shims + libhoudini.so) is mounted
+# AT /system/lib/arm and its translator is bound onto the placeholder.
+# When the enabler HAS a source (the PF20-proven case), nothing is
+# touched and the enabler's own pair wins.
+if [ -f /amp/houdini.sfs ]; then
+        LIBH=/android/system/lib/libhoudini.so
+        LIBHSZ=`$BB wc -c < $LIBH 2>/dev/null`
+        SFSOWN=`$BB ls /android/system/etc/houdini9_y.sfs /android/system/etc/houdini9_z.sfs /android/data/arm/houdini9_y.sfs /android/data/arm/houdini9_z.sfs /android/data/media/0/arm/houdini9_y.sfs /android/data/media/0/arm/houdini9_z.sfs 2>/dev/null | $BB head -n 1`
+        if [ -z "$SFSOWN" ] && [ -z "$LIBHSZ" -o "$LIBHSZ" = "0" ]; then
+                mkdir -p /android/system/lib/arm
+                if $BB mount -t squashfs -o loop,ro /amp/houdini.sfs /android/system/lib/arm 2>/dev/null && [ -s /android/system/lib/arm/libhoudini.so ]; then
+                        if $BB mount --bind /android/system/lib/arm/libhoudini.so $LIBH 2>/dev/null; then
+                                amp "PF32: houdini pair supplied by the initrd payload (arm tree + its own nb shims + translator $($BB wc -c < /android/system/lib/arm/libhoudini.so)B = ONE consistent package); the ISO tree stays intact underneath"
+                        else
+                                amp "PF32: houdini translator bind FAILED (continuing with the ISO state)"
+                        fi
+                else
+                        amp "PF32: amp/houdini.sfs mount failed - continuing with the ISO state"
+                fi
+        else
+                amp "PF32: the enabler has its own houdini source (sfs=${SFSOWN:-none}, libhoudini=${LIBHSZ:-missing}B) - initrd payload stays unused (the enabler's own pair is the proven one)"
+        fi
+fi
+
+amp "KIOSK13: houdini repair stays REMOVED - the ISO's own arm tree is never overwritten by a foreign tree; the payload pair is only supplied when the enabler has NO source at all"
+
+# ---------------- kiosk self-install service ----------------
+if [ -f init.rc ]; then
+        mkdir -p data/amp
+        $BB cat > data/amp/kiosk.sh <<'EOFS'
+#!/system/bin/sh
+# =====================================================================
+# AMP kiosk v15 (PF37): wait for boot, install AS armeabi-v7a
+# (pm install --abi - independent of the runtime abilist prop),
+# keep Alight Motion in front, live crash watcher + first-crash
+# capture + UnsatisfiedLinkError ABI self-heal + boot-stall reporter
+# PLUS the freeze instrument panel (PF33):
+#   AMP-AMWATCH - 30 s CPU/state beat of the AM process: spin vs block
+#   AMP-AMWATCH-T - kernel wait channels of the top threads on a block
+#   AMP-ANR / AMP-ANR-S - the app's stack from the newest /data/anr trace
+# The houdini bridge (ISO's own) is NEVER touched.  A live app is
+# NEVER restarted (a frozen-but-working houdini translation survives).
+# =====================================================================
+PKG=com.alightcreative.motion
+FLAGDIR=/data/amp
+CON=/dev/console
+log(){ echo "$@" > $CON 2>/dev/null; }
+
+log "AMP-KIOSK: v15 started (pid $$)"
+
+# 30 s alive heartbeat (PF21) + AMWATCH (PF33): when AM runs, read
+# /proc/<pid> - thread count, MAIN-THREAD state + wchan, and the
+# utime+stime delta in CPU seconds.  Growing cpu = the app is WORKING
+# (first-run houdini translation of the dex2c libs - looks frozen,
+# is alive).  Static cpu + sleeping main = BLOCKED -> thread dump.
+( n=0
+  PREVCPU=-1
+  BLK=0
+  while :; do
+      sleep 30
+      n=$((n+1))
+      PID=$(pidof $PKG 2>/dev/null | head -n 1)
+      if [ -z "$PID" ]; then
+          log "AMP-KIOSK: alive $((n*30))s (AM not running)"
+          PREVCPU=-1
+          BLK=0
+          continue
+      fi
+      # PF33: pure-shell /proc parsing (NO awk - the guest's toybox awk
+      # cannot do split()+array arithmetic reliably; the first field test
+      # produced '(no /proc data)' beats).  Strip "pid (comm) " then use
+      # positional params: $1=state ... ${12}=utime ${13}=stime.
+      LINE=$(cat /proc/$PID/stat 2>/dev/null)
+      R=${LINE#*) }
+      set -- $R
+      ST=$1
+      if [ -z "$ST" ]; then
+          log "AMP-AMWATCH: t=$((n*30))s pid=$PID (no /proc data - the process may have just exited)"
+          PREVCPU=-1
+          BLK=0
+          continue
+      fi
+      THR=$(ls /proc/$PID/task 2>/dev/null | wc -l)
+      WC=$(cat /proc/$PID/task/$PID/wchan 2>/dev/null)
+      CPU=$(( ${12:-0} + ${13:-0} ))
+      case "$ST" in
+          R) STX=running ;;
+          S) STX=sleeping ;;
+          D) STX=uninterruptible-io ;;
+          Z) STX=ZOMBIE ;;
+          *) STX=state:$ST ;;
+      esac
+      if [ "$PREVCPU" = "-1" ]; then
+          log "AMP-AMWATCH: t=$((n*30))s pid=$PID threads=$THR main=$STX cpu-ticks=$CPU (first beat - baseline set)"
+          PREVCPU=$CPU
+          continue
+      fi
+      D=$((CPU-PREVCPU))
+      PREVCPU=$CPU
+      if [ "$D" -gt 0 ] 2>/dev/null; then
+          BLK=0
+          log "AMP-AMWATCH: t=$((n*30))s pid=$PID threads=$THR main=$STX cpu=+$((D/100))s  <- app is WORKING (first-run ARM/houdini translation can take minutes; do NOT close)"
+      else
+          BLK=$((BLK+1))
+          log "AMP-AMWATCH: t=$((n*30))s pid=$PID threads=$THR main=$STX wchan=$WC cpu=+0s  <- main thread BLOCKED (beat $BLK)"
+          if [ "$BLK" = "2" ]; then
+              log "AMP-AMWATCH-T: kernel wait channels of the first 14 threads of pid $PID (0 = spinning):"
+              for T in $(ls /proc/$PID/task 2>/dev/null | head -n 14); do
+                  TN=$(cat /proc/$PID/task/$T/comm 2>/dev/null)
+                  TW=$(cat /proc/$PID/task/$T/wchan 2>/dev/null)
+                  echo "AMP-AMWATCH-T: $TN wchan=$TW" > $CON 2>/dev/null
+              done
+          fi
+      fi
+  done ) &
+
+# ANR trace dump (PF33): on am_anr, dump the app's section of the
+# newest /data/anr trace - the exact frames the main thread is stuck
+# in - rate-limited to one dump per 120 s via /data/amp/.anr-last.
+( logcat -b events -T 1 2>/dev/null | while IFS= read -r L; do
+      case "$L" in
+        *am_anr*)
+            NOW=$(cut -d. -f1 /proc/uptime 2>/dev/null)
+            LAST=$(cat $FLAGDIR/.anr-last 2>/dev/null)
+            [ -z "$LAST" ] && LAST=0
+            if [ $((NOW-LAST)) -gt 120 ] 2>/dev/null; then
+                echo "$NOW" > $FLAGDIR/.anr-last 2>/dev/null
+                log "AMP-ANR: $L"
+                # the trace is written ASYNC seconds after the event line -
+                # poll up to 50 s for a trace that contains the app's section
+                TRY=0
+                DUMPED=0
+                while [ $TRY -lt 5 ]; do
+                    sleep 10
+                    F=$(ls -t /data/anr/ 2>/dev/null | head -n 1)
+                    if [ -n "$F" ] && grep -qs "Cmd line: $PKG" "/data/anr/$F" 2>/dev/null; then
+                        log "AMP-ANR: trace captured after ~$(((TRY+1)*10))s - /data/anr/$F - the app's main-thread stack follows:"
+                        grep -m1 -A 60 "Cmd line: $PKG" "/data/anr/$F" 2>/dev/null | head -n 60 | sed 's/^/AMP-ANR-S: /'
+                        DUMPED=1
+                        break
+                    fi
+                    TRY=$((TRY+1))
+                done
+                [ "$DUMPED" = "0" ] && log "AMP-ANR: no app trace appeared in /data/anr within 50 s (newest file: ${F:-none})"
+            fi ;;
+      esac
+  done ) &
+
+# live crash watcher (PF23): mirror the crash buffer to the console
+( logcat -b crash -T 1 2>/dev/null | while IFS= read -r L; do
+      echo "AMP-CRASH-LIVE: $L" > $CON 2>/dev/null
+  done ) &
+# live events watcher: only the critical events
+( logcat -b events -T 1 2>/dev/null | while IFS= read -r L; do
+      case "$L" in
+          *am_anr*|*am_kill*|*am_crash*|*am_proc_died*|*am_low_mem*)
+              echo "AMP-EVT-LIVE: $L" > $CON 2>/dev/null ;;
+      esac
+  done ) &
+
+# live app logcat mirror (kiosk v16): the app's MAIN buffer filtered to the
+# tags that matter for the splash stall and the color stack - the bundle
+# now carries the app's inner state live, not only process-level events.
+( logcat -b main -v brief 2>/dev/null | grep -a --line-buffered -E "alightcreative|AlightMotion|pairip|strxid|satriya|injet|FirebaseApp|FirebaseInit|Measurement|GoogleApi|GooglePlayServices|gralloc|Gralloc|hwcomposer|libEGL|eglCreate|houdini|nativebridge|AndroidRuntime|FATAL EXCEPTION|beginning of crash" | while IFS= read -r L; do
+      echo "AMP-LOG-LIVE: $L" > $CON 2>/dev/null
+  done ) &
+
+# periodic bounded logcat dumps (kiosk v16): evidence every 120 s,
+# independent of the stall watch's CPU gate
+( while :; do
+      sleep 120
+      APID=$(pidof $PKG 2>/dev/null | head -n 1)
+      [ -z "$APID" ] && continue
+      log "AMP-DUMP: up-t=$(cut -d. -f1 /proc/uptime) pid=$APID threads=$(ls /proc/$APID/task 2>/dev/null | wc -l)"
+      logcat -d -v brief 2>/dev/null | grep -aiE "$PKG|FirebaseApp|Measurement|GoogleApi|pairip|strxid|satriya|injet|gralloc|hwcomposer|houdini|FATAL|AndroidRuntime" | tail -n 50 | sed 's/^/AMP-DUMP: /'
+  done ) &
+
+# houdini status (kiosk v13 PROOF lines - the ISO bridge is untouched,
+# these lines tell the host exactly what the guest sees)
+log "AMP-HOUDINI: bridge=$(getprop ro.dalvik.vm.native.bridge 2>/dev/null)"
+log "AMP-HOUDINI: abilist=$(getprop ro.product.cpu.abilist 2>/dev/null)"
+log "AMP-HOUDINI: isa.arm=$(getprop ro.dalvik.vm.isa.arm 2>/dev/null)"
+log "AMP-HOUDINI: nb32=$(ls /system/lib/arm/nb 2>/dev/null | wc -l) shim files, arm=$(ls /system/lib/arm 2>/dev/null | wc -l) entries, arm64=$(ls /system/lib64/arm64 2>/dev/null | wc -l)"
+log "AMP-HOUDINI: libnb32=$(ls -l /system/lib/libnb.so 2>/dev/null | awk '{print $5}')B libhoudini32=$(ls -l /system/lib/libhoudini.so 2>/dev/null | awk '{print $5}')B"
+if [ -f /system/lib/arm/nb/libc.so ]; then
+    log "AMP-HOUDINI: nb shims present - ISO houdini layout intact (PF32)"
+else
+    log "AMP-HOUDINI: nb shims MISSING - the ISO itself lacks houdini (this ISO is not a houdini ISO!)"
+fi
+
+# graphics-stack inventory (PF37): the measured lemon-yellow tint is a
+# R/B channel swap inside the guest composition path (proven by host-side
+# framebuffer probes on 12/16); these lines give the exact EGL/gralloc/
+# hwcomposer inventory so the system-level color fix can pick the right
+# knob without another blind round.
+log "AMP-GFX: ro.hardware.egl=$(getprop ro.hardware.egl 2>/dev/null) ro.hardware.gralloc=$(getprop ro.hardware.gralloc 2>/dev/null) ro.hardware.hwcomposer=$(getprop ro.hardware.hwcomposer 2>/dev/null)"
+log "AMP-GFX: egl32=$(ls /system/lib/egl/ 2>/dev/null | tr '\n' ' ')"
+log "AMP-GFX: egl64=$(ls /system/lib64/egl/ 2>/dev/null | tr '\n' ' ')"
+log "AMP-GFX: gralloc32=$(ls /system/lib/hw/ 2>/dev/null | grep -i gralloc | tr '\n' ' ')"
+log "AMP-GFX: gralloc64=$(ls /system/lib64/hw/ 2>/dev/null | grep -i gralloc | tr '\n' ' ')"
+
+# wait for boot (PF32/33: report the wait every 60 s so a boot stall is
+# visible on the console instead of looking like a silent freeze)
+WT=0
+while [ "$(getprop sys.boot_completed 2>/dev/null)" != "1" ]; do
+    sleep 2; WT=$((WT+2))
+    if [ $((WT % 60)) = 0 ]; then
+        log "AMP-KIOSK: waiting for boot... ${WT}s (zygote aborts would stream here as AMP-CRASH-LIVE lines; AMWATCH starts beating once AM runs)"
+    fi
+done
+log "AMP-KIOSK: boot completed"
+
+# adb over tcp (kiosk v16): the launcher and the sandbox harness speak
+# adb on 127.0.0.1:5555 (hostfwd).  TCP adbd is never enabled by the ISO,
+# so every bundle until now showed 'state=unknown' forever.
+setprop service.adb.tcp.port 5555 2>/dev/null
+stop adbd 2>/dev/null
+start adbd 2>/dev/null
+log "AMP-KIOSK: adb tcp enabled (service.adb.tcp.port=5555)"
+
+# install-once (PF17, PF32 hardening): only when the package is missing
+# AND ALWAYS with an EXPLICIT --abi armeabi-v7a: the runtime abilist
+# prop may still show the ISO default (full list), and a plain
+# 'pm install -r' would then install arm64-v8a = the e_machine 183
+# crash.  --abi makes the install deterministic.
+if ! pm list packages 2>/dev/null | grep -q "$PKG"; then
+    if [ ! -f $FLAGDIR/.installed ] && [ -f $FLAGDIR/AlightMotion.apk ]; then
+        log "AMP-KIOSK: installing /data/amp/AlightMotion.apk --abi armeabi-v7a (first attempt)"
+        pm install --abi armeabi-v7a $FLAGDIR/AlightMotion.apk > $FLAGDIR/.pm-install.log 2>&1
+        log "AMP-KIOSK: install rc=$? abi-now: $(pm dump "$PKG" 2>/dev/null | grep primaryCpuAbi | head -n 1)"
+        touch $FLAGDIR/.installed 2>/dev/null
+    fi
+fi
+
+# ABI policy (PF20, PF32 hardening): if the installed ABI is not v7a,
+# reinstall ONCE - uninstall -k keeps app data, plain --abi install
+# (no -r: replace installs were seen to wedge).
+AB=$(pm dump "$PKG" 2>/dev/null | grep primaryCpuAbi | head -n 1)
+case "$AB" in
+    *armeabi-v7a*) log "AMP-KIOSK: installed ABI OK ($AB)" ;;
+    *)
+        if [ ! -f $FLAGDIR/.abi-fixed ] && [ -f $FLAGDIR/AlightMotion.apk ]; then
+            log "AMP-KIOSK: ABI policy (v7a) - reinstall once, current: '$AB'"
+            touch $FLAGDIR/.abi-fixed 2>/dev/null
+            pm uninstall -k "$PKG" >/dev/null 2>&1
+            pm install --abi armeabi-v7a $FLAGDIR/AlightMotion.apk > $FLAGDIR/.pm-reinstall.log 2>&1
+            log "AMP-KIOSK: reinstall rc=$? abi-now: $(pm dump "$PKG" 2>/dev/null | grep primaryCpuAbi | head -n 1)"
+        fi
+        ;;
+esac
+
+# first-crash capture (PF23) + UnsatisfiedLinkError ABI self-heal (PF31):
+# the FIRST am_crash/am_anr dumps full logs; if that crash is an
+# UnsatisfiedLinkError, check the installed ABI: wrong ABI -> one
+# --abi v7a repair install; v7a already -> log the bridge problem
+# (no blind reinstall loops).
+( FIRST=1
+  logcat -b events -T 1 2>/dev/null | while IFS= read -r L; do
+      case "$L" in
+          *am_crash*|*am_anr*)
+              if [ "$FIRST" = "1" ]; then
+                  FIRST=0
+                  echo "AMP-CRASH-FIRST: $L" > $CON 2>/dev/null
+                  logcat -b crash -d > $FLAGDIR/last-crash-pulled.log 2>/dev/null
+                  logcat -d >> $FLAGDIR/last-crash-pulled.log 2>/dev/null
+                  log "AMP-CRASH-FIRST: captured to $FLAGDIR/last-crash-pulled.log"
+                  if grep -qs "UnsatisfiedLinkError" $FLAGDIR/last-crash-pulled.log 2>/dev/null \
+                     || logcat -b crash -d 2>/dev/null | grep -q "UnsatisfiedLinkError"; then
+                      AB2=$(pm dump "$PKG" 2>/dev/null | grep primaryCpuAbi | head -n 1)
+                      case "$AB2" in
+                          *armeabi-v7a*)
+                              log "AMP-KIOSK: ULE crash with v7a install - houdini bridge problem (see AMP-HOUDINI lines). No reinstall." ;;
+                          *)
+                              if [ ! -f $FLAGDIR/.abi-repair ] && [ -f $FLAGDIR/AlightMotion.apk ]; then
+                                  touch $FLAGDIR/.abi-repair 2>/dev/null
+                                  log "AMP-KIOSK: ABI-REPAIR: ULE with '$AB2' - reinstall as armeabi-v7a"
+                                  pm uninstall -k "$PKG" >/dev/null 2>&1
+                                  pm install --abi armeabi-v7a $FLAGDIR/AlightMotion.apk > $FLAGDIR/.pm-repair.log 2>&1
+                                  log "AMP-KIOSK: ABI-REPAIR rc=$? abi-now: $(pm dump "$PKG" 2>/dev/null | grep primaryCpuAbi | head -n 1)"
+                              fi ;;
+                      esac
+                  fi
+              fi ;;
+      esac
+  done ) &
+
+# PF33 memory guard: the field test PROVED the failure chain of the
+# frozen splash - AM's houdini translation thrashes memory -> system_server
+# starves -> the Android WATCHDOG kills the framework mid-translation ->
+# the app dies and every restart pays the full translation again.  The
+# lowmemorykiller stock thresholds keep cached processes alive far too
+# long on a dedicated 4 GB kiosk; boosting ONLY the cached-process bands
+# reclaims junk EARLIER and keeps the memory for the foreground app.
+if [ -d /sys/module/lowmemorykiller/parameters ]; then
+    echo "8192,12288,16384,24576,65536,98304" > /sys/module/lowmemorykiller/parameters/minfree 2>/dev/null \
+        && log "AMP-KIOSK: LMK minfree boosted (32/48/64/96/256/384 MB bands - cached processes are reclaimed earlier so AM keeps its memory during the first translation)" \
+        || log "AMP-KIOSK: LMK minfree write skipped (sysfs not writable here)"
+fi
+
+# =====================================================================
+# AMZ-VERIFY self-feed (PF35 / kiosk v14)
+# =====================================================================
+# The After Motion Z+ mod gates its UI behind a DEVICE WHITELIST
+# ("authorized_ids") that the mod fetches from the remote sources
+# embedded in its own APK, plus a welcome/verify dialog. On this VM
+# the remote fetch fails (offline), the dialog re-appears on every
+# boot and the unverified restrictions block UI input (the reported
+# dead bottom-nav). This block feeds the app ITS OWN verification
+# data, 100% guest-side, with ZERO APK changes:
+#   1. a tiny local HTTP server on 127.0.0.1:8088 serves the same
+#      whitelist JSON shape the mod expects, with THIS VM's real
+#      device identity (manufacturer/model + the app's own SSAID
+#      from /data/system/users/0/ssaid.xml) inside authorized_ids -
+#      so the mod's own "Verified via Device ID" path passes.
+#   2. the mod's config-URL preference (verify_url in its wdprefs1
+#      store) is pre-seeded to that local URL.
+#   3. captive-portal validation is switched off so the framework
+#      reports the SLIRP network as connected (the offline banner
+#      and the refused verification both go away).
+#   4. optional mod feature switches (session keys, crash-log combo,
+#      anti-FC hook, screen-color-light filter) are disabled via the
+#      served config plus a few safe preference seeds.
+# Boot 1: AM starts and reads its SSAID; the aligner regenerates the
+#         JSON and bounces the app ONCE (45 s grace) so the very next
+#         launch verifies.  Boot 2+: aligned from the first launch.
+# Every served fetch is logged as AMP-AMZ (visible in the bundle).
+# =====================================================================
+AMZ=/data/amp/amz
+AMZURL="http://127.0.0.1:8088/amz.json"
+mkdir -p $AMZ 2>/dev/null
+
+AMZ_GEN(){ # $1 = the app's android id (may be empty on first boot)
+    MFR=$(getprop ro.product.manufacturer 2>/dev/null)
+    MODEL=$(getprop ro.product.model 2>/dev/null)
+    BRND=$(getprop ro.product.brand 2>/dev/null)
+    DEVC=$(getprop ro.product.device 2>/dev/null)
+    SA="$1"
+    # candidate device strings - the mod builds ONE string and compares
+    # it against the list; extra candidates are harmless
+    D1="$MFR $MODEL, $SA"
+    D2="$MODEL, $SA"
+    D3="$BRND $MODEL, $SA"
+    D4="$MFR $DEVC, $SA"
+    D5="$BRND $DEVC, $SA"
+    {
+        printf '{\n'
+        printf ' "authorized_ids": ["%s", "%s", "%s", "%s", "%s"],\n' "$D1" "$D2" "$D3" "$D4" "$D5"
+        printf ' "WhitelistDeviceIds": ["%s", "%s", "%s", "%s", "%s"],\n' "$D1" "$D2" "$D3" "$D4" "$D5"
+        printf ' "EnableSessionKey": false,\n'
+        printf ' "EnablePersistence": true,\n'
+        printf ' "ForceOffline": false,\n'
+        printf ' "EnableBlist": false,\n'
+        printf ' "EnablePackageCheck": false,\n'
+        printf ' "show_crashlog": false,\n'
+        printf ' "show_antifc": false,\n'
+        printf ' "IsForceShowClose": false,\n'
+        printf ' "ForceShowCloseVersions": [],\n'
+        printf ' "Show_Skip_Button": true,\n'
+        printf ' "EnableToastSkipped": true,\n'
+        printf ' "skipVerifyUrl": false,\n'
+        printf ' "verify_url": "%s",\n' "$AMZURL"
+        printf ' "VerifyUrl": "%s"\n' "$AMZURL"
+        printf '}\n'
+    } > $AMZ/amz.json 2>/dev/null
+}
+AMZ_SAID(){ # the app's own SSAID, once it has read ANDROID_ID once
+    L=$(grep -m1 "$PKG" /data/system/users/0/ssaid.xml 2>/dev/null)
+    printf '%s' "$L" | grep -o 'value="[0-9a-fA-F]*"' 2>/dev/null | head -n 1 | sed 's/^value="//;s/"$//'
+}
+
+# (3) connectivity truth for the framework - the VM has SLIRP internet;
+#     the captive-portal probe is what makes AM show the offline banner
+#     (mode 1 = IGNORE: skip validation, ALWAYS report the network up)
+settings put global captive_portal_detection_enabled 0 2>/dev/null
+settings put global captive_portal_mode 1 2>/dev/null
+log "AMP-KIOSK: captive-portal validation off (mode IGNORE) - the framework now reports the SLIRP network as connected"
+
+# (2a) FAST-FAIL (PF37): the field evidence (your 12/16 bundle + sandbox
+# probes) shows the splash waits on remote endpoints that from THIS box
+# neither answer NOR refuse - every attempt hangs for minutes and the
+# splash spins forever, while the same app with a working network (your
+# 20:42 session reached HOME) or an instant failure proceeds.  REJECT
+# (not DROP) hands every outbound 80/443 fetch an instant tcp-reset so
+# the app falls back to its bundled defaults immediately and the splash
+# advances.  Loopback (the AMZ whitelist server), DNS and adb are
+# untouched.
+if command -v iptables >/dev/null 2>&1; then
+    for AMP_PORT in 443; do
+        iptables -C OUTPUT -p tcp --dport $AMP_PORT --reject-with tcp-reset 2>/dev/null \
+          || iptables -I OUTPUT 1 -p tcp --dport $AMP_PORT --reject-with tcp-reset 2>/dev/null
+    done
+    # loopback MUST be accepted ABOVE any port rule: the mod fetches its
+    # verification whitelist from 127.0.0.1:80 (the patched URL inside the
+    # APK points there) and the local AMZ server answers on :80.  A generic
+    # dport-80 REJECT would eat that fetch (the PF37 regression: the mod's
+    # verification then loops forever and the splash never advances).
+    iptables -C OUTPUT -d 127.0.0.0/8 -j ACCEPT 2>/dev/null || iptables -I OUTPUT 1 -d 127.0.0.0/8 -j ACCEPT 2>/dev/null
+    log "AMP-KIOSK: fast-fail = outbound 443 REJECT; loopback 127.0.0.0/8 accepted FIRST (AMZ :80 whitelist feed) - DNS/adb untouched"
+else
+    log "AMP-KIOSK: iptables missing - fast-fail skipped (stall watch stays armed)"
+fi
+
+# (2) seed the mod's config-URL preference BEFORE the first launch
+PREFS=/data/data/$PKG/shared_prefs
+PF=$PREFS/wdprefs1.xml
+SA0=$(AMZ_SAID)
+if [ -d /data/data/$PKG ]; then
+    PUID=$(stat -c %u /data/data/$PKG 2>/dev/null)
+    PGID=$(stat -c %g /data/data/$PKG 2>/dev/null)
+    mkdir -p $PREFS 2>/dev/null
+    [ -n "$PUID" ] && chown $PUID:$PGID $PREFS 2>/dev/null
+    if [ -f $PF ]; then
+        if ! grep -q '"verify_url"' $PF 2>/dev/null; then
+            sed -i "s|<map>|<map><string name=\"verify_url\">$AMZURL</string><boolean name=\"scl\" value=\"false\" /><boolean name=\"sclOn\" value=\"false\" /><boolean name=\"is_scl_on\" value=\"false\" />|" $PF 2>/dev/null
+            log "AMP-AMZ: verify_url + screen-color-light switches seeded into the existing wdprefs1 store"
+        fi
+        if ! grep -q '"show_dont_show"' $PF 2>/dev/null; then
+            VN=$(dumpsys package $PKG 2>/dev/null | grep -m1 versionName | sed 's/.*versionName=//')
+            sed -i "s|<map>|<map><boolean name=\"show_dont_show\" value=\"true\" /><boolean name=\"btn_dont_show\" value=\"true\" /><boolean name=\"btn_dontshow_bottom\" value=\"true\" /><string name=\"skipped_version\">${VN:-10.0.1.1}</string>|" $PF 2>/dev/null
+            log "AMP-AMZ: gate skip keys seeded (show_dont_show=true) - the promo dialog will not appear"
+        fi
+    else
+        {
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n'
+            printf '<string name="verify_url">%s</string>\n' "$AMZURL"
+            printf '<boolean name="scl" value="false" />\n<boolean name="sclOn" value="false" />\n<boolean name="is_scl_on" value="false" />\n'
+            printf '<boolean name="show_dont_show" value="true" />\n'
+            printf '<boolean name="btn_dont_show" value="true" />\n'
+            printf '<boolean name="btn_dontshow_bottom" value="true" />\n'
+            printf '<string name="skipped_version">%s</string>\n' "$(getprop ro.build.version.name 2>/dev/null || dumpsys package $PKG 2>/dev/null | grep -m1 versionName | sed 's/.*versionName=//')"
+            printf '</map>\n'
+        } > $PF 2>/dev/null
+        [ -n "$PUID" ] && chown $PUID:$PGID $PF 2>/dev/null && chmod 660 $PF 2>/dev/null
+        log "AMP-AMZ: fresh wdprefs1 store created (verify_url + screen-color-light switches)"
+    fi
+else
+    log "AMP-AMZ: app data dir not present yet - prefs seed will run on the next boot after the install"
+fi
+AMZ_GEN "$SA0"
+log "AMP-AMZ: whitelist JSON ready at $AMZURL (device: $(getprop ro.product.manufacturer 2>/dev/null) $(getprop ro.product.model 2>/dev/null), said: ${SA0:-pending-first-run})"
+
+# (1) the local config server - one HTTP response per connection,
+#     every fetch logged so the next bundle shows the verification
+( NCX=""
+  if command -v nc >/dev/null 2>&1; then NCX="nc"
+  elif [ -x /.ampbin/busybox ]; then NCX="/.ampbin/busybox nc"
+  fi
+  if [ -z "$NCX" ]; then
+      log "AMP-AMZ: no nc available - the local whitelist server stays off"
+      exit 0
+  fi
+  AMZ_SERVE(){ # $1 = port; serves amz.json for ANY request path
+      while :; do
+          : > $AMZ/last-req-$1.txt 2>/dev/null
+          ( sleep 1
+            printf 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: %s\r\n\r\n' "$(wc -c < $AMZ/amz.json 2>/dev/null || echo 0)"
+            cat $AMZ/amz.json 2>/dev/null ) | $NCX -l -p $1 > $AMZ/last-req-$1.txt 2>/dev/null
+          R=$(head -n 1 $AMZ/last-req-$1.txt 2>/dev/null)
+          if [ -n "$R" ]; then
+              log "AMP-AMZ: served(:$1): $R"
+          else
+              # nc failed to bind (TIME-WAIT) or nothing connected - no phantom
+              # logs, one breather so the port can drain, then listen again
+              sleep 1
+          fi
+      done
+  }
+  # TWO listeners: 8088 (the pref-seeded URL) AND 80 (the URL the patched
+  # APK's verification fetch actually hits - http://127.0.0.1/x).  The mod
+  # NEVER reads the pref (proven: zero fetches in every bundle), so the
+  # :80 listener is the one that makes verification TERMINATE.
+  log "AMP-AMZ: local whitelist server up on 127.0.0.1:8088 AND 127.0.0.1:80 ($NCX)"
+  AMZ_SERVE 8088 &
+  AMZ_SERVE 80 &
+  ) &
+
+# (4) the aligner - capture the app's SSAID on first run, regenerate
+#     the whitelist JSON, then ONE bounce (45 s grace) so the next
+#     launch verifies; boot 2+ starts aligned with no bounce at all
+( while :; do
+      sleep 10
+      if [ ! -f $FLAGDIR/.amz-captured ]; then
+          SA=$(AMZ_SAID)
+          if [ -n "$SA" ]; then
+              touch $FLAGDIR/.amz-captured 2>/dev/null
+              AMZ_GEN "$SA"
+              log "AMP-AMZ: device ID captured ($SA) - whitelist JSON regenerated with the real device string"
+          fi
+      fi
+      if [ -f $FLAGDIR/.amz-captured ] && [ ! -f $FLAGDIR/.amz-aligned ]; then
+          APID=$(pidof $PKG 2>/dev/null | head -n 1)
+          NOW=$(cut -d. -f1 /proc/uptime 2>/dev/null)
+          if [ -n "$APID" ]; then
+              [ -f $FLAGDIR/.amz-t0 ] || echo "$NOW" > $FLAGDIR/.amz-t0 2>/dev/null
+              T0=$(cat $FLAGDIR/.amz-t0 2>/dev/null)
+              [ -z "$T0" ] && T0=$NOW
+              if [ $((NOW - T0)) -ge 45 ]; then
+                  touch $FLAGDIR/.amz-aligned 2>/dev/null
+                  log "AMP-AMZ: ONE verification bounce (force-stop; the kiosk relaunches AM so it re-reads the config and verifies)"
+                  am force-stop $PKG
+              fi
+          else
+              # app not running (crashed/closed) - the launch loop brings it
+              # back up and the next launch already uses the real JSON
+              touch $FLAGDIR/.amz-aligned 2>/dev/null
+          fi
+      fi
+  done ) &
+
+# =====================================================================
+# SPLASH-STALL WATCH (PF36 / kiosk v15)
+# =====================================================================
+# Field evidence (12/16 bundle): the app sometimes passes the splash
+# (20:42 session reached the HOME screen) and sometimes sits on it
+# forever (07:36 + 21:48 sessions: process alive, main sleeping, only
+# ~6 s CPU per 30 s, ZERO fetches to the local whitelist server, no
+# SSAID capture).  The pass/stall split is a STARTUP RACE, not a hard
+# failure.  Once the app has been alive 240 s while still pre-gate AND
+# idle (its own CPU over the last 30 s <= 10 s - never while houdini is
+# translating), this block, at most TWICE per boot:
+#   1. dumps the EXACT hang evidence: kill -3 (ART thread dump) and
+#      mirrors the app's main-thread stack + its locks/waits (AMP-STALL-S:)
+#      plus a filtered logcat tail (AMP-LOG:) to the serial log,
+#   2. force-stops the app - the launch loop brings it back warm; the
+#      20:42 session proved a warm run reaches the home screen.
+# After 2 escapes the app is left alone (the evidence stays in the
+# bundle and a third restart would pay the full translation again).
+# =====================================================================
+STALLES=0
+( while :; do
+      sleep 30
+      APID=$(pidof $PKG 2>/dev/null | head -n 1)
+      if [ -z "$APID" ]; then
+          rm -f $FLAGDIR/.stall-t0 $FLAGDIR/.stall-pprev 2>/dev/null
+          continue
+      fi
+      U=$(awk '{print $14+$15}' /proc/$APID/stat 2>/dev/null)
+      [ -z "$U" ] && continue
+      UP=$(cat $FLAGDIR/.stall-pprev 2>/dev/null)
+      echo "$U" > $FLAGDIR/.stall-pprev 2>/dev/null
+      if [ -n "$UP" ] && [ "$UP" -gt 0 ] && [ ! -f $FLAGDIR/.amz-captured ] && [ $STALLES -lt 2 ]; then
+          D=$((U - UP))
+          if [ $D -le 1000 ]; then
+              T0=$(cat $FLAGDIR/.stall-t0 2>/dev/null)
+              NOW=$(cut -d. -f1 /proc/uptime 2>/dev/null)
+              if [ -z "$T0" ]; then
+                  echo "$NOW" > $FLAGDIR/.stall-t0 2>/dev/null
+              elif [ $((NOW - T0)) -ge 240 ]; then
+                  STALLES=$((STALLES+1))
+                  log "AMP-STALL: alive $((NOW - T0))s, cpu +$((D/100))s/30s, gate never reached - dumping the exact hang evidence (escape $STALLES/2)"
+                  kill -3 "$APID" 2>/dev/null
+                  sleep 6
+                  F=$(ls -t /data/anr/ 2>/dev/null | head -n 1)
+                  if [ -n "$F" ] && grep -qs "Cmd line: $PKG" "/data/anr/$F"; then
+                      log "AMP-STALL-S: main-thread stack from /data/anr/$F:"
+                      grep -m1 -A 24 '"main"' "/data/anr/$F" 2>/dev/null | awk 'NR>1 && /^"/{exit} {print}' | head -n 24 | sed 's/^/AMP-STALL-S: /'
+                      log "AMP-STALL-S: locks/waits inside the app's section:"
+                      grep -m1 -A 600 "Cmd line: $PKG" "/data/anr/$F" 2>/dev/null | grep -E 'waiting to lock|held mutexes|Blocked|waiting on' | head -n 12 | sed 's/^/AMP-STALL-S: /'
+                  else
+                      log "AMP-STALL: no app trace appeared in /data/anr (newest: ${F:-none}) - SIGQUIT may not have been processed"
+                  fi
+                  log "AMP-LOG: filtered logcat tail at stall time:"
+                  logcat -d -v brief 2>/dev/null | grep -iE "$PKG|pairip|houdini|FATAL|AndroidRuntime|Oracle|injet|adorable|firebase|nativebridge" | tail -n 30 | sed 's/^/AMP-LOG: /'
+                  rm -f $FLAGDIR/.stall-t0
+                  log "AMP-STALL: escape $STALLES/2 - force-stop; the launch loop relaunches warm (the 20:42 session proved a warm run reaches home)"
+                  am force-stop $PKG
+              fi
+          fi
+      fi
+  done ) &
+
+# launch loop (PF33): keep AM in front; monkey bounded by timeout 90
+# (PF23).  NEVER restart a live app: if the AM PROCESS exists (pidof),
+# it is left alone no matter what it looks like - a frozen-but-working
+# houdini translation must not be destroyed by a relaunch (that would
+# restart the translation from zero).  A launch happens ONLY when the
+# process is gone (crash/kill) AND no activity of the app is up.
+while :; do
+    if pm list packages 2>/dev/null | grep -q "$PKG"; then
+        APID=$(pidof $PKG 2>/dev/null | head -n 1)
+        F=$(dumpsys activity activities 2>/dev/null | grep -c "$PKG")
+        if [ -z "$APID" ] && [ "$F" = "0" ]; then
+            log "AMP-KIOSK: launching (monkey, timeout 90)"
+            timeout 90 monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+            log "AMP-KIOSK: monkey rc=$?"
+        elif [ -n "$APID" ] && [ "$F" = "0" ] && [ ! -f $FLAGDIR/.poked ]; then
+            touch $FLAGDIR/.poked 2>/dev/null
+            log "AMP-KIOSK: AM process alive without an activity - ONE gentle bring-up"
+            timeout 90 monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+            log "AMP-KIOSK: bring-up monkey rc=$?"
+        fi
+    fi
+    sleep 5
+done
+EOFS
+        chmod 755 data/amp/kiosk.sh 2>/dev/null
+        if ! $BB grep -q amp-kiosk init.rc 2>/dev/null; then
+                $BB cat >> init.rc <<'EORC'
+
+service amp-kiosk /system/bin/sh /data/amp/kiosk.sh
+    class late_start
+    user root
+    oneshot
+EORC
+        fi
+        amp "kiosk v16 service armed in init.rc (install --abi v7a, ISO bridge untouched, AMZ-VERIFY :80 self-feed, SPLASH-STALL watch, LOG-LIVE mirror, live watcher, boot-stall reporter, AMWATCH + ANR trace dump)"
+else
+        amp "kiosk setup skipped (init.rc missing)"
+fi
+
+# ---------------- stock end-of-boot steps ----------------
+[ -n "$SRC" ] && $BB ln -sfn "mnt/$SRC" /android/src 2>/dev/null
+export ANDROID_ROOT=/system
+
+# We must disable mdev before switching to Android (stock)
+echo > /proc/sys/kernel/hotplug 2>/dev/null
+
+amp "switching to Android init (initrd heartbeat ends here)"
+amp "initramfs stage complete - PF37 noload boot finished"
+
+# =====================================================================
+# PANIC-PROOF HANDOFF v3.0.0 (unchanged, proven)
+# =====================================================================
+kill "$TICKPID" 2>/dev/null
+$BB sync 2>/dev/null
+
+INITSIZE=`$BB wc -c < /android/init 2>/dev/null`
+amp "PF33: preflight - /android/init=${INITSIZE:-0} bytes, system ready"
+
+# survival copy of busybox (switch_root deletes the old root; if the exec
+# then fails, these fallbacks stay alive under /android)
+mkdir -p /android/.ampbin
+$BB cp /bin/busybox /android/.ampbin/busybox 2>/dev/null
+
+# ---- method 1: switch_root (stock android-x86 path) ----
+if [ "$PPID" = "0" ] && $BB mountpoint -q /android 2>/dev/null \
+   && [ -f /android/init ] && [ -x /android/init ]; then
+        amp "PF33: handoff method 1: exec switch_root (PID1)"
+        exec $BB switch_root /android /init
+fi
+amp "PF33: switch_root pre-checks failed - method 2 next"
+
+# ---- method 2: chroot with bind-mounted pseudo fs ----
+$BB mount --bind /proc /android/proc 2>/dev/null
+$BB mount --bind /sys /android/sys 2>/dev/null
+$BB mount --bind /dev /android/dev 2>/dev/null
+cd /android
+$BB chroot . /init
+amp "PF33: chroot returned rc=$? - method 3 next"
+
+# ---- method 3: chroot with absolute paths ----
+cd /
+$BB chroot /android /init
+amp "PF33: chroot /android /init returned rc=$?"
+
+# ---- last resort: PID1 MUST NEVER EXIT ----
+amp "PF33: HANDOFF FAILED after all methods - holding PID1 alive"
+amp "PF33: no kernel panic will occur - collect the launcher debug ZIP"
+export PATH=/android/.ampbin:/android:/sbin:/bin:$PATH
+while :; do
+        echo "AMP: PID1 alive - handoff still pending"
+        $BB sleep 3600 2>/dev/null || sleep 3600 2>/dev/null
+done

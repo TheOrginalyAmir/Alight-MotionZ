@@ -1,0 +1,83 @@
+Alight Motion Portable - Launcher v0.6.0 (full rebuild)
+========================================================
+
+This version was rebuilt from scratch on the proven v0.4.x runtime
+layer. The previously shipped UI v0.5.0 source was discarded.
+
+WHAT IS NEW
+-----------
+1) WHPX ONLY
+   - No TCG anywhere in the code: no fallback, no accel cycle button.
+   - If WHPX is unavailable, a Persian guide dialog explains exactly
+     how to enable "Windows Hypervisor Platform".
+
+2) LAUNCH CRASH — ROOT CAUSE FOUND AND FIXED
+   - The crash came from a printf argument misalignment inside the
+     QEMU command builder: the value 5555 (adb port) was passed where
+     a wide-string (%ls) was expected, so the C runtime dereferenced
+     an invalid pointer and the whole launcher died the moment you
+     clicked Launch. The v0.5.0 and v0.5.1 builds both carried it.
+   - v0.6.0 rebuilds that call with 10 format slots <-> 10 arguments,
+     all %ls/%d aligned, and every other wfmt() call site was audited
+     the same way (59 calls, zero mismatches).
+   - The start path is otherwise the battle-tested v0.4.x flow.
+   - A crash guard was added anyway: any unhandled exception writes
+     code + address + last checkpoint to Logs\crash.log, and the start
+     path writes checkpoints to the same log.
+
+3) SPLASH SCREEN (animated intro)
+   - The brand swirl draws itself with a glow pulse, the wordmark and
+     tagline slide in, then the whole splash fades out and the
+     launcher appears with an entrance slide.
+   - Click or press any key to skip.
+   - 16 ms timer only while the splash lives.
+
+4) ANIMATED, LAG-FREE UI
+   - Pulsing glow ring around the Launch button.
+   - The button turns into an animated spinner + "Starting Android"
+     while the runtime boots.
+   - Pulsing status ring in the Android Runtime Status card.
+   - Sliding page transitions between Home / Console / Settings / About.
+   - All animations use dirty-rect invalidation: only the animating
+     region is repainted, at 30 fps, and the animation timer KILLS
+     ITSELF when nothing animates -> zero idle CPU cost.
+
+5) APP ICON
+   - A multi-size brand swirl icon (256/128/64/48/32/24/16) is now
+     embedded in the EXE: taskbar, explorer and window all show it.
+
+6) MODULAR RESOURCES (small EXE, ~276 KB)
+   - Background artwork: Assets\launcher_background.bmp (external)
+   - Persian font: App\fonts\Vazirmatn-Regular.ttf / -Bold.ttf
+     (external, loaded FR_PRIVATE at startup, Segoe UI fallback)
+   - Guide: Help.html (no .md files anywhere)
+
+7) BOOT ANTI-FREEZE FLAGS KEPT (the fix for the WHPX silent hang)
+   - always: console=ttyS0,115200 console=tty0 loglevel=7
+   - always: androidboot.loglevel=7 (max init verbosity)
+   - always: nohz=off highres=off processor.max_cstate=1
+             intel_idle.max_cstate=0
+   - QEMU: -no-reboot, serial always captured to Logs\Guest-Serial.log
+   - optional experiment: IdlePoll=1 under [runtime] in settings.ini
+
+8) CONSOLE PAGE
+   - Prefers Guest-Serial.log, shows "Last event" + idle timer
+     (amber > 2 min, red > 4 min), Restart Runtime button.
+
+FILES IN THIS UPDATE
+--------------------
+AlightMotionPortable.exe        -> portable root (replace old exe)
+Assets\launcher_background.bmp
+App\fonts\Vazirmatn-Regular.ttf / Vazirmatn-Bold.ttf
+Help.html                       -> portable root
+Source\launcher.c               -> full source (single file)
+Source\icon.rc + Source\app.ico -> the embedded icon
+Source\make_icon.py             -> regenerates app.ico (Python/PIL)
+Source\build.bat
+
+BUILD
+-----
+windres icon.rc -O coff -o icon.o
+clang -std=gnu11 -O2 -municode -mwindows -static launcher.c icon.o \
+      -o AlightMotionPortable.exe -lgdi32 -lmsimg32 -luser32 -lshell32 -lpsapi
+(tested with llvm-mingw clang 19; compiles with zero warnings)

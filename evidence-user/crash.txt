@@ -1,0 +1,8 @@
+[2026-12-12 09:00:54.463] CRAS9 @ 0ain win12ow cAor
+System.InvalidOperationException: Specified element is already the logical child of another element. Disconnect it first.
+   at System.Windows.FrameworkElement.ChangeLogicalParent(DependencyObject newParent)
+   at System.Windows.FrameworkElement.AddLogicalChild(Object child)
+   at System.Windows.Controls.UIElementCollection.AddInternal(UIElement element)
+   at AMP.MainWindow.BuildSidebar(TextBlock& sideVersion, TextBlock& themeLabel, RotateTransform& themeDot)
+   at AMP.MainWindow..ctor()
+   at AMP.Program.RunApp()

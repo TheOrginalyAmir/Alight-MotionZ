@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>راهنمای Alight Motion Portable v0.6.0</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, sans-serif; background:#0a0e21; color:#eef4ff;
+         max-width: 860px; margin: 24px auto; padding: 0 20px; line-height: 2; }
+  h1 { color:#00e0d0; font-size: 26px; border-bottom: 2px solid #913eff; padding-bottom: 10px; }
+  h2 { color:#00e0d0; font-size: 19px; margin-top: 28px; }
+  code { background:#131a38; color:#7fe9de; padding: 2px 8px; border-radius: 6px;
+         font-family: Consolas, monospace; direction: ltr; display: inline-block; }
+  .card { background:#111428; border: 1px solid #24375b; border-radius: 14px; padding: 14px 20px; margin: 14px 0; }
+  .warn { border-color:#b34a5c; background:#1d1024; }
+  b { color:#9fdcff; }
+</style>
+</head>
+<body>
+<h1>راهنمای سریع — Alight Motion Portable v0.6.0</h1>
+
+<div class="card">
+<b>شروع:</b> دکمهٔ <code>Launch Alight Motion</code> در صفحهٔ Home. همان دکمه هنگام اجرا به <code>Stop</code> تبدیل می‌شود.
+<br><b>صفحات:</b> Home (اجرای برنامه)، Console (لاگ زندهٔ اندروید)، Settings (رم/CPU/رزولوشن)، About.
+<br><b>شتاب:</b> فقط WHPX — بدون هیچ حالت دیگری.
+</div>
+
+<h2>لاگ‌ها — وقتی مشکلی پیش آمد</h2>
+<div class="card">
+همهٔ لاگ‌ها در پوشهٔ <code>Logs</code> کنار exe هستند:
+<ul>
+  <li><code>Logs\Guest-Serial.log</code> — لاگ کامل بوت اندروید (همیشه ضبط می‌شود)</li>
+  <li><code>Logs\launcher.log</code> — کارهای خود لانچر + دستور کامل QEMU</li>
+  <li><code>Logs\qemu-console.log</code> — خطاهای خود QEMU</li>
+  <li><code>Logs\crash.log</code> — اگر برنامهٔ لانچر روزی کرش کند، کد خطا اینجا نوشته می‌شود</li>
+</ul>
+برای عیب‌یابی، این دو فایل را بفرست: <code>Guest-Serial.log</code> و <code>launcher.log</code>.
+</div>
+
+<h2>اگر بوت گیر کرد (تصویر نیامد و پیشرفت نکرد)</h2>
+<div class="card warn">
+۱. به صفحهٔ <b>Console</b> برو — بالای صفحه «Last event» آخرین رخداد مهمان و مدت بی‌تحرکی را نشان می‌دهد (زرد از ۲ دقیقه، قرمز از ۴ دقیقه).
+<br>۲. نوار پایین پنجره هم وضعیت فارسی زنده را نشان می‌دهد و هنگام گیر خودش هشدار می‌دهد.
+<br>۳. در صفحهٔ Console دکمهٔ <code>Restart Runtime</code> اندروید را با همان WHPX دوباره راه می‌اندازد.
+<br>۴. اگر باز هم همان‌جا گیر کرد، در <code>Config\settings.ini</code> زیر <code>[runtime]</code> این خط را اضافه کن و تست کن:
+<br><code>IdlePoll=1</code>
+<br>(مصرف CPU بیشتری دارد — فقط برای تست)
+<br>۵. در هر حالت لاگ‌ها را برای من بفرست.
+</div>
+
+<h2>اگر WHPX در دسترس نبود</h2>
+<div class="card warn">
+Control Panel → Programs → <b>Turn Windows features on or off</b> → گزینهٔ
+<code>Windows Hypervisor Platform</code> را فعال کن و ویندوز را ری‌استارت کن.
+لانچر در صورت نبود WHPX خودش همین راهنما را نشان می‌دهد.
+</div>
+
+<h2>نصب این آپدیت</h2>
+<div class="card">
+فایل‌ها را روی پوشهٔ فعلی برنامه کپی کن (جایگزین کن):
+<ul>
+  <li><code>AlightMotionPortable.exe</code> → ریشهٔ پوشهٔ برنامه (حالا آیکون دارد)</li>
+  <li><code>Assets\</code> → کنار exe (پس‌زمینهٔ موج‌دار)</li>
+  <li><code>App\fonts\</code> → کنار exe (فونت فارسی وزیرمتن — خارج از exe)</li>
+  <li><code>Help.html</code> → ریشهٔ پوشهٔ برنامه (همین فایل)</li>
+</ul>
+پوشه‌های <code>Runtime</code> و <code>Data</code> و <code>Tools</code> و <code>Config</code> دست نخورده می‌مانند.
+</div>
+
+</body>
+</html>

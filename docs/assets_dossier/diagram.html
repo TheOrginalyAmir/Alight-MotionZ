@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: 1000px 1240px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #ffffff; font-family: 'Inter', 'DejaVu Sans', sans-serif; }
+  .canvas { width: 1000px; box-sizing: border-box; padding: 18px 22px; background: #ffffff; }
+  .band { border: 1.5px solid #c0d0e2; border-radius: 6px; background: #edf2f9; padding: 14px 18px; margin: 0; }
+  .band + .arrow { text-align: center; color: #5a7a96; font-size: 20px; line-height: 26px; }
+  .band h3 { margin: 0 0 6px 0; font-size: 25px; color: #1a4a7a; font-weight: 700; letter-spacing: 0.2px; }
+  .band h3 span.tag { display: inline-block; font-size: 15px; font-weight: 500; color: #ffffff;
+      background: #1a4a7a; border-radius: 4px; padding: 2px 10px; margin-left: 12px; letter-spacing: 1px; vertical-align: middle; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  .chip { flex: 0 1 auto; min-width: 60px; max-width: 100%; font-size: 18px; line-height: 1.35;
+      color: #142840; background: #ffffff; border: 1px solid #c0d0e2; border-radius: 4px;
+      padding: 4px 12px; overflow-wrap: break-word; }
+  .chip b { color: #1a4a7a; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="band">
+    <h3>UI Layer <span class="tag">Qt 6 / QML</span></h3>
+    <div class="chips">
+      <div class="chip"><b>Editor shell:</b> project browser, layer stack</div>
+      <div class="chip"><b>Timeline</b> + keyframe graph editor</div>
+      <div class="chip"><b>Property panels</b> with curve widgets</div>
+      <div class="chip">Faithful Alight Motion layout (licensed)</div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+  <div class="band">
+    <h3>Application Core <span class="tag">C++20</span></h3>
+    <div class="chips">
+      <div class="chip"><b>Scene graph:</b> layers, groups, masks, blending</div>
+      <div class="chip"><b>Animation engine:</b> keyframes, bezier curves, easing</div>
+      <div class="chip"><b>Effect graph</b> + parameter binding</div>
+      <div class="chip"><b>Undo/redo</b>, project model</div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+  <div class="band">
+    <h3>Render Pipeline <span class="tag">ANGLE on D3D11</span></h3>
+    <div class="chips">
+      <div class="chip"><b>OpenGL ES 3.x via ANGLE</b> &mdash; reuses existing GLSL shaders</div>
+      <div class="chip"><b>NanoVG</b> vector rasterizer (same open-source lib)</div>
+      <div class="chip"><b>WARP</b> software fallback for very old GPUs</div>
+      <div class="chip"><b>Export encoder</b>: frame pipeline to file</div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+  <div class="band">
+    <h3>Media &amp; Audio <span class="tag">FFmpeg + Media Foundation</span></h3>
+    <div class="chips">
+      <div class="chip"><b>Import:</b> video, audio, image decoders</div>
+      <div class="chip"><b>Export:</b> H.264/HEVC via hardware or x264</div>
+      <div class="chip"><b>Audio:</b> WASAPI playback, mixing resample</div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+  <div class="band">
+    <h3>Data &amp; Storage <span class="tag">SQLite</span></h3>
+    <div class="chips">
+      <div class="chip"><b>Project store:</b> same SQLite engine as Android Room</div>
+      <div class="chip"><b>.am project import</b> compatibility layer (with format docs)</div>
+      <div class="chip"><b>Asset cache</b> + media library</div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+  <div class="band">
+    <h3>Platform Services <span class="tag">Win32</span></h3>
+    <div class="chips">
+      <div class="chip"><b>Embedded V8</b> scripting (mirrors Android Javet usage)</div>
+      <div class="chip"><b>File dialogs, drag-drop</b>, taskbar progress</div>
+      <div class="chip"><b>Crash reporting</b>, telemetry opt-in</div>
+      <div class="chip">No ad SDKs, no mobile billing &mdash; desktop licensing model</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
